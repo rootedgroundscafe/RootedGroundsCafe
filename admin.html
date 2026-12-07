@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooted Grounds Cafe - Admin Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cafe: {
+                            dark: '#08140E',
+                            card: '#11251B',
+                            accent: '#1B3B2B',
+                            green: '#2D6A4F',
+                            lightgreen: '#52B788',
+                            gold: '#D4AF37',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #08140E; color: #E2E8F0; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #08140E; }
+        ::-webkit-scrollbar-thumb { background: #1B3B2B; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cafe-lightgreen selection:text-cafe-dark">
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-[#08140E] flex items-center justify-center p-4">
+        <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-8 max-w-md w-full shadow-2xl relative">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-[#D4AF37] mx-auto mb-3 bg-[#08140E] flex items-center justify-center">
+                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-white mb-1" id="formTitle">Admin Sign In</h2>
+                <p class="text-xs text-slate-400">Rooted Grounds Cafe & Kitchen</p>
+            </div>
+
+            <!-- Sign In Form -->
+            <form id="loginForm" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-medium text-slate-300 mb-1">Admin Email</label>
+                    <input type="email" id="adminEmail" required placeholder="admin@rootedgrounds.com" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                </div>
+                <div>
+                    <label class="block font-medium text-slate-300 mb-1">Password</label>
+                    <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                </div>
+                <div class="flex items-center justify-between text-slate-400 pt-1">
+                    <span></span>
+                    <button type="button" id="forgotBtn" class="hover:text-[#D4AF37] transition-colors">Forgot Password?</button>
+                </div>
+                <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
+                    Sign In to Dashboard
+                </button>
+                <p id="loginError" class="text-red-400 text-center text-xs mt-2 hidden"></p>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotForm" class="space-y-4 text-xs hidden">
+                <p class="text-slate-300 text-center mb-2">Enter your registered admin email to receive a password reset link.</p>
+                <div>
+                    <label class="block font-medium text-slate-300 mb-1">Admin Email</label>
+                    <input type="email" id="resetEmail" required placeholder="admin@rootedgrounds.com" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                </div>
+                <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
+                    Send Password Reset Link
+                </button>
+                <div class="text-center pt-2">
+                    <button type="button" id="backBtn" class="text-slate-400 hover:text-white transition-colors">← Back to Sign In</button>
+                </div>
+                <p id="resetMessage" class="text-center text-xs mt-2 hidden"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="hidden flex-grow flex flex-col">
+        <!-- Header -->
+        <header class="bg-[#08140E]/95 border-b border-[#1B3B2B] px-4 sm:px-8 h-16 flex items-center justify-between sticky top-0 z-40 shadow-xl">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[#D4AF37] bg-[#11251B] flex items-center justify-center flex-shrink-0">
+                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                </div>
+                <div>
+                    <span class="font-serif text-xs sm:text-lg font-bold text-white tracking-wide block">Rooted Grounds</span>
+                    <span class="text-[7px] sm:text-[10px] uppercase tracking-wider text-cafe-gold font-medium">Command Center</span>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <span class="hidden md:flex text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-full items-center">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span> Live Sync
+                </span>
+                <button id="logoutBtn" class="bg-red-500/10 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-red-500/20 transition-all">
+                    Sign Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs Bar -->
+        <div class="bg-[#11251B] border-b border-[#1B3B2B] px-3 sm:px-8 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold overflow-x-auto scrollbar-none">
+            <button onclick="switchTab('analytics')" id="navAnalyticsBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Analytics</span>
+            </button>
+            <button onclick="switchTab('orders')" id="navOrdersBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Orders</span>
+            </button>
+            <button onclick="switchTab('expenses')" id="navExpensesBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Expenses</span>
+            </button>
+        </div>
+
+
+        <!-- TAB 1: OVERVIEW & ANALYTICS -->
+        <main id="analyticsTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow">
+            <!-- Time Range & Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#11251B] border border-[#1B3B2B] p-6 rounded-2xl shadow-xl">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-white mb-1">Business Overview</h2>
+                    <p class="text-xs text-slate-400">Monitor revenue performance, expense outflows, and order volume.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <label class="text-xs font-semibold text-slate-300">Time Range:</label>
+                    <select id="salesTimeRange" onchange="updateSalesMetrics()" class="bg-[#08140E] border border-[#1B3B2B] rounded-xl px-3 py-2 text-xs text-cafe-gold font-bold focus:outline-none focus:border-[#52B788]">
+                        <option value="today">Today's Performance</option>
+                        <option value="7">Last 7 Days (1 Week)</option>
+                        <option value="30">Last 30 Days (1 Month)</option>
+                        <option value="90">Last 90 Days (3 Months)</option>
+                        <option value="365" selected>Last 365 Days (1 Year)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 4 Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span id="salesRangeLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Revenue</span>
+                        <span id="totalSalesAmount" class="text-2xl font-bold text-cafe-gold">₹0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
+                        <span class="text-[11px] text-emerald-400 font-medium">Active sales volume</span>
+                        <div class="w-8 h-8 rounded-lg bg-cafe-gold/10 border border-cafe-gold/30 flex items-center justify-center text-cafe-gold text-xs">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Expenses</span>
+                        <span id="totalExpenseSummary" class="text-2xl font-bold text-red-400">₹0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
+                        <span class="text-[11px] text-slate-400">Inventory & bills</span>
+                        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-xs">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Net Operating Profit</span>
+                        <span id="netProfitAmount" class="text-2xl font-bold text-emerald-400">₹0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
+                        <span class="text-[11px] text-emerald-400 font-medium">Revenue minus expenses</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xs">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Orders Placed</span>
+                        <span id="totalOrdersCount" class="text-2xl font-bold text-white">0</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
+                        <span id="orderStatusBreakdown" class="text-[11px] text-slate-400">0 completed, 0 pending</span>
+                        <div class="w-8 h-8 rounded-lg bg-cafe-green/20 border border-cafe-green/40 flex items-center justify-center text-cafe-lightgreen text-xs">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lower Grid: Live Kitchen Feed & Expense Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-8 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
+                        <h3 class="font-serif text-lg font-bold text-white">Live Kitchen Feed</h3>
+                        <button onclick="switchTab('orders')" class="text-xs text-cafe-gold hover:underline font-medium">View All Orders →</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="text-slate-400 uppercase text-[10px] bg-[#08140E]">
+                                <tr>
+                                    <th class="p-3 rounded-l-lg">Time</th>
+                                    <th class="p-3">Customer</th>
+                                    <th class="p-3">Table</th>
+                                    <th class="p-3">Amount</th>
+                                    <th class="p-3 rounded-r-lg">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewOrdersTable" class="divide-y divide-[#1B3B2B]/40 text-xs">
+                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Loading recent orders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
+                        <h3 class="font-serif text-lg font-bold text-white">Expense Breakdown</h3>
+                        <button onclick="switchTab('expenses')" class="text-xs text-cafe-gold hover:underline font-medium">Details →</button>
+                    </div>
+                    <div id="expenseBreakdownList" class="space-y-3.5 text-xs">
+                        <div class="text-center py-8 text-slate-500">Loading expense categories...</div>
+                    </div>
+                    <div class="pt-3 border-t border-[#1B3B2B] flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Total Outflow (MTD)</span>
+                        <span id="overviewTotalExpense" class="font-bold text-cafe-gold text-sm">₹0</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: LIVE ORDERS MANAGER -->
+        <main id="ordersTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow hidden">
+            <div class="flex items-center justify-between flex-wrap gap-4 bg-[#11251B] border border-[#1B3B2B] p-6 rounded-2xl shadow-xl">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-white mb-1">Live Orders Manager</h2>
+                    <p class="text-xs text-slate-400">Manage incoming dine-in orders received via WhatsApp integration.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="deleteSelectedOrders()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Delete Selected (<span id="selectedCount">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-300">
+                    <thead class="bg-[#08140E] text-slate-400 uppercase text-xs">
+                        <tr>
+                            <th class="p-3.5 rounded-l-lg w-10">
+                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="accent-cafe-green w-4 h-4 cursor-pointer">
+                            </th>
+                            <th class="p-3.5">Time</th>
+                            <th class="p-3.5">Customer Name</th>
+                            <th class="p-3.5">Table No.</th>
+                            <th class="p-3.5">Items Ordered</th>
+                            <th class="p-3.5">Total (₹)</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5 rounded-r-lg text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liveOrdersTable" class="divide-y divide-[#1B3B2B]/40">
+                        <tr><td colspan="8" class="p-6 text-center text-slate-500">Loading orders...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <!-- TAB 3: EXPENSE & FINANCE LOG -->
+        <main id="expensesTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Log New Expense Form -->
+                <div class="lg:col-span-5 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
+                    <h3 class="font-serif text-lg font-bold text-white mb-2"><i class="fa-solid fa-plus-circle text-cafe-gold mr-2"></i> Log New Expense</h3>
+                    <form id="expenseForm" class="space-y-4 text-xs">
+                        <div>
+                            <label class="block font-medium text-slate-300 mb-1">Expense Category *</label>
+                            <select id="expCategory" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                                <option value="Inventory & Raw Materials">Inventory (Ingredients/Raw Material)</option>
+                                <option value="Utilities & Bills">Utilities (Electricity/Water)</option>
+                                <option value="Maintenance">Maintenance & Repairs</option>
+                                <option value="Staff & Salaries">Staff & Salaries</option>
+                                <option value="Marketing">Marketing & Ads</option>
+                                <option value="Miscellaneous">Miscellaneous</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-300 mb-1">Description / Item *</label>
+                            <input type="text" id="expTitle" required placeholder="e.g. Fresh Chicken & Eggs" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-slate-300 mb-1">Amount (₹) *</label>
+                            <input type="number" id="expAmount" required min="1" placeholder="e.g. 4500" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+                        </div>
+                        <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
+                            Record Expense
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Expense Ledger Table -->
+                <div class="lg:col-span-7 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
+                        <h3 class="font-serif text-lg font-bold text-white">Expense Ledger</h3>
+                        <span id="expenseLedgerTotal" class="text-xs font-bold text-cafe-gold">Total: ₹0</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[500px]">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-[#08140E] text-slate-400 uppercase text-[10px] sticky top-0">
+                                <tr>
+                                    <th class="p-3 rounded-l-lg">Date</th>
+                                    <th class="p-3">Category</th>
+                                    <th class="p-3">Description</th>
+                                    <th class="p-3">Amount (₹)</th>
+                                    <th class="p-3 rounded-r-lg text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTable" class="divide-y divide-[#1B3B2B]/40 text-xs">
+                                <tr><td colspan="5" class="p-6 text-center text-slate-500">Loading expenses...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- FULL ORDER VIEW MODAL -->
+    <div id="orderModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 max-w-lg w-full shadow-2xl relative space-y-4">
+            <div class="flex items-center justify-between border-b border-[#1B3B2B] pb-3">
+                <h3 class="font-serif text-xl font-bold text-white"><i class="fa-solid fa-receipt text-cafe-gold mr-2"></i> Full Order Details</h3>
+                <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modalOrderContent" class="space-y-3 text-sm text-slate-300 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="pt-3 border-t border-[#1B3B2B] flex justify-end">
+                <button onclick="closeOrderModal()" class="bg-[#2D6A4F] hover:bg-[#52B788] text-white px-5 py-2 rounded-xl text-xs font-semibold transition-all">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Admin Logic Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBkWpEAMd3EKCgC6I-Ka7kChvJfiGE7fjQ",
+            authDomain: "rooted-grounds-cafe.firebaseapp.com",
+            projectId: "rooted-grounds-cafe",
+            storageBucket: "rooted-grounds-cafe.firebasestorage.app",
+            messagingSenderId: "485686639638",
+            appId: "1:485686639638:web:0b700316862a2eadd74937"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allOrdersCache = [];
+        let allExpensesCache = [];
+
+        // Tab Switching Logic
+        window.switchTab = function(tab) {
+            const analyticsTab = document.getElementById('analyticsTab');
+            const ordersTab = document.getElementById('ordersTab');
+            const expensesTab = document.getElementById('expensesTab');
+            
+            const btnAnalytics = document.getElementById('navAnalyticsBtn');
+            const btnOrders = document.getElementById('navOrdersBtn');
+            const btnExpenses = document.getElementById('navExpensesBtn');
+
+            analyticsTab.classList.add('hidden');
+            ordersTab.classList.add('hidden');
+            expensesTab.classList.add('hidden');
+
+            btnAnalytics.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
+            btnOrders.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
+            btnExpenses.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
+
+            if (tab === 'analytics') {
+                analyticsTab.classList.remove('hidden');
+                btnAnalytics.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
+            } else if (tab === 'orders') {
+                ordersTab.classList.remove('hidden');
+                btnOrders.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
+            } else if (tab === 'expenses') {
+                expensesTab.classList.remove('hidden');
+                btnExpenses.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
+            }
+        };
+
+        // Login & Auth State
+        document.getElementById('forgotBtn').addEventListener('click', () => {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('forgotForm').classList.remove('hidden');
+            document.getElementById('formTitle').innerText = "Reset Password";
+        });
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            document.getElementById('forgotForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('formTitle').innerText = "Admin Sign In";
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value.trim();
+            const pass = document.getElementById('adminPassword').value;
+            const errEl = document.getElementById('loginError');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                errEl.classList.add('hidden');
+            } catch (error) {
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email' || error.code === 'auth/invalid-credential') {
+                    errEl.innerText = "Unauthorized";
+                } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-password') {
+                    errEl.innerText = "Incorrect credentials";
+                } else {
+                    errEl.innerText = "Incorrect credentials / Unauthorized";
+                }
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value.trim();
+            const msgEl = document.getElementById('resetMessage');
+
+            try {
+                await sendPasswordResetEmail(auth, email);
+                msgEl.innerText = "Password reset email sent! Check your inbox.";
+                msgEl.className = "text-emerald-400 text-center text-xs mt-2";
+                msgEl.classList.remove('hidden');
+            } catch (error) {
+                msgEl.innerText = error.message;
+                msgEl.className = "text-red-400 text-center text-xs mt-2";
+                msgEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try { await signOut(auth); } catch (e) { console.error(e); }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                loadLiveOrders();
+                loadExpenses();
+            } else {
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('adminDashboard').classList.add('hidden');
+            }
+        });
+
+        // Load Orders
+        function loadLiveOrders() {
+            onSnapshot(collection(db, "orders"), (snapshot) => {
+                allOrdersCache = [];
+                snapshot.forEach((docSnap) => {
+                    allOrdersCache.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                renderEverything();
+            }, (error) => { console.error(error); });
+        }
+
+        // Load Expenses
+        function loadExpenses() {
+            onSnapshot(collection(db, "expenses"), (snapshot) => {
+                allExpensesCache = [];
+                snapshot.forEach((docSnap) => {
+                    allExpensesCache.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                renderEverything();
+            }, (error) => { console.error(error); });
+        }
+
+        window.updateSalesMetrics = function() {
+            renderEverything();
+        };
+
+        function renderEverything() {
+            renderAnalyticsAndOverview();
+            renderOrdersTable();
+            renderExpensesTable();
+        }
+
+        function renderAnalyticsAndOverview() {
+            const rangeSelect = document.getElementById('salesTimeRange');
+            const rangeVal = rangeSelect ? rangeSelect.value : 'today';
+            const now = new Date();
+            
+            let filteredOrders = allOrdersCache;
+            let filteredExpenses = allExpensesCache;
+            let rangeLabelText = "Total Revenue";
+
+            if (rangeVal === 'today') {
+                rangeLabelText = "Today's Revenue";
+                filteredOrders = allOrdersCache.filter(order => {
+                    if (!order.createdAt?.toDate) return true;
+                    return order.createdAt.toDate().toDateString() === now.toDateString();
+                });
+                filteredExpenses = allExpensesCache.filter(exp => {
+                    if (!exp.createdAt?.toDate) return true;
+                    return exp.createdAt.toDate().toDateString() === now.toDateString();
+                });
+            } else {
+                const days = parseInt(rangeVal);
+                rangeLabelText = `Last ${days} Days Revenue`;
+                const cutoffTime = new Date();
+                cutoffTime.setDate(now.getDate() - days);
+
+                filteredOrders = allOrdersCache.filter(order => {
+                    if (!order.createdAt?.toDate) return true;
+                    return order.createdAt.toDate() >= cutoffTime;
+                });
+                filteredExpenses = allExpensesCache.filter(exp => {
+                    if (!exp.createdAt?.toDate) return true;
+                    return exp.createdAt.toDate() >= cutoffTime;
+                });
+            }
+
+            document.getElementById('salesRangeLabel').innerText = rangeLabelText;
+
+            let totalSales = 0;
+            let completedCount = 0;
+            let pendingCount = 0;
+
+            filteredOrders.forEach(order => {
+                const amount = Number(order.totalAmount) || 0;
+                const status = order.status || 'Preparing';
+                totalSales += amount;
+                if (status === 'Completed') completedCount++;
+                else pendingCount++;
+            });
+
+            let totalExp = 0;
+            const categoryTotals = {};
+            filteredExpenses.forEach(exp => {
+                const amt = Number(exp.amount) || 0;
+                totalExp += amt;
+                const cat = exp.category || 'Miscellaneous';
+                categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
+            });
+
+            const netProfit = totalSales - totalExp;
+
+            document.getElementById('totalSalesAmount').innerText = `₹${totalSales}`;
+            document.getElementById('totalExpenseSummary').innerText = `₹${totalExp}`;
+            document.getElementById('netProfitAmount').innerText = `₹${netProfit}`;
+            document.getElementById('totalOrdersCount').innerText = filteredOrders.length;
+            document.getElementById('orderStatusBreakdown').innerText = `${completedCount} completed, ${pendingCount} pending`;
+            document.getElementById('overviewTotalExpense').innerText = `₹${totalExp}`;
+
+            // Render Overview Orders Feed (Top 5)
+            const overviewTable = document.getElementById('overviewOrdersTable');
+            overviewTable.innerHTML = '';
+            if (allOrdersCache.length === 0) {
+                overviewTable.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">No recent orders found.</td></tr>`;
+            } else {
+                allOrdersCache.slice(0, 5).forEach((order) => {
+                    const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now';
+                    const status = order.status || 'Preparing';
+                    overviewTable.innerHTML += `
+                        <tr>
+                            <td class="p-3 text-slate-400">${timeStr}</td>
+                            <td class="p-3 font-semibold text-white">${order.customerName || 'Guest'}</td>
+                            <td class="p-3 text-[#D4AF37]">${order.tableNumber || '-'}</td>
+                            <td class="p-3 font-bold text-white">₹${order.totalAmount || 0}</td>
+                            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${status === 'Completed' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">${status}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Render Expense Breakdown Progress Bars
+            const breakdownEl = document.getElementById('expenseBreakdownList');
+            breakdownEl.innerHTML = '';
+            if (Object.keys(categoryTotals).length === 0) {
+                breakdownEl.innerHTML = `<div class="text-center py-6 text-slate-500">No expense records found.</div>`;
+            } else {
+                for (const [cat, amt] of Object.entries(categoryTotals)) {
+                    const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
+                    breakdownEl.innerHTML += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-slate-300">
+                                <span class="truncate pr-2">${cat}</span>
+                                <span class="font-bold text-white">₹${amt} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-[#08140E] h-2 rounded-full overflow-hidden border border-[#1B3B2B]">
+                                <div class="bg-cafe-gold h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function renderOrdersTable() {
+            const table = document.getElementById('liveOrdersTable');
+            if (!table) return;
+            table.innerHTML = '';
+
+            if (allOrdersCache.length === 0) {
+                table.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">No active orders found. Place an order from index.html!</td></tr>`;
+                return;
+            }
+
+            allOrdersCache.forEach((order) => {
+                const orderId = order.id;
+                const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now';
+                const status = order.status || 'Preparing';
+                const amount = Number(order.totalAmount) || 0;
+                const itemsText = order.items || '';
+                const truncatedItems = itemsText.length > 35 ? itemsText.substring(0, 35) + '...' : itemsText;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3.5 w-10">
+                        <input type="checkbox" class="order-checkbox accent-cafe-green w-4 h-4 cursor-pointer" data-id="${orderId}" onchange="updateSelectedCount()">
+                    </td>
+                    <td class="p-3.5 text-slate-400 text-xs">${timeStr}</td>
+                    <td class="p-3.5 font-semibold text-white">${order.customerName || 'Guest'}</td>
+                    <td class="p-3.5 font-semibold text-[#D4AF37]">${order.tableNumber || '-'}</td>
+                    <td class="p-3.5 text-slate-300 max-w-xs">
+                        <span>${truncatedItems}</span>
+                        ${itemsText.length > 35 ? `<button onclick="openOrderModal('${orderId}')" class="ml-2 text-xs text-cafe-gold underline hover:text-white font-medium">[View Full]</button>` : ''}
+                    </td>
+                    <td class="p-3.5 font-bold text-white">₹${amount}</td>
+                    <td class="p-3.5">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${status === 'Completed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}">
+                            ${status}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-right space-x-2">
+                        <button class="action-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${status === 'Preparing' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'} shadow transition-all">
+                            ${status === 'Preparing' ? 'Mark Complete' : 'Set Preparing'}
+                        </button>
+                        <button class="delete-order-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-all" title="Delete Order">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+
+                row.querySelector('.action-btn').addEventListener('click', async () => {
+                    const newStatus = status === 'Preparing' ? 'Completed' : 'Preparing';
+                    try { await updateDoc(doc(db, "orders", orderId), { status: newStatus }); } catch (e) { console.error(e); }
+                });
+
+                row.querySelector('.delete-order-btn').addEventListener('click', async () => {
+                    if (confirm(`Delete order for ${order.customerName || 'Customer'}?`)) {
+                        try { await deleteDoc(doc(db, "orders", orderId)); } catch (e) { console.error(e); }
+                    }
+                });
+
+                table.appendChild(row);
+            });
+        }
+
+        function renderExpensesTable() {
+            const table = document.getElementById('expensesTable');
+            if (!table) return;
+            table.innerHTML = '';
+            let totalExp = 0;
+
+            if (allExpensesCache.length === 0) {
+                table.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">No expenses recorded yet.</td></tr>`;
+                document.getElementById('expenseLedgerTotal').innerText = 'Total: ₹0';
+                return;
+            }
+
+            allExpensesCache.forEach((exp) => {
+                const expId = exp.id;
+                const amount = Number(exp.amount) || 0;
+                totalExp += amount;
+                const dateStr = exp.createdAt?.toDate ? exp.createdAt.toDate().toLocaleDateString() : 'Today';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3 text-slate-400">${dateStr}</td>
+                    <td class="p-3 text-slate-300"><span class="px-2 py-0.5 rounded text-[10px] bg-cafe-accent/60 border border-cafe-accent">${exp.category}</span></td>
+                    <td class="p-3 font-semibold text-white">${exp.title}</td>
+                    <td class="p-3 font-bold text-cafe-gold">₹${amount}</td>
+                    <td class="p-3 text-right">
+                        <button class="del-exp-btn text-red-400 hover:text-red-300 p-1.5 transition-colors hover:bg-red-500/10 rounded" title="Delete Expense">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+
+                row.querySelector('.del-exp-btn').addEventListener('click', async () => {
+                    if (confirm(`Delete expense "${exp.title}"?`)) {
+                        try { await deleteDoc(doc(db, "expenses", expId)); } catch (e) { console.error(e); }
+                    }
+                });
+
+                table.appendChild(row);
+            });
+
+            document.getElementById('expenseLedgerTotal').innerText = `Total: ₹${totalExp}`;
+        }
+
+        // Bulk Delete & Modal Logic
+        window.toggleSelectAll = function(source) {
+            const checkboxes = document.querySelectorAll('.order-checkbox');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+            updateSelectedCount();
+        };
+
+        window.updateSelectedCount = function() {
+            const checked = document.querySelectorAll('.order-checkbox:checked');
+            document.getElementById('selectedCount').innerText = checked.length;
+        };
+
+        window.deleteSelectedOrders = async function() {
+            const checked = document.querySelectorAll('.order-checkbox:checked');
+            if (checked.length === 0) { alert('Please select at least one order to delete.'); return; }
+            if (confirm(`Delete ${checked.length} selected order(s)?`)) {
+                try {
+                    const promises = Array.from(checked).map(cb => deleteDoc(doc(db, "orders", cb.getAttribute('data-id'))));
+                    await Promise.all(promises);
+                    document.getElementById('selectAllCheckbox').checked = false;
+                    updateSelectedCount();
+                } catch (e) { console.error(e); }
+            }
+        };
+
+        window.openOrderModal = function(orderId) {
+            const order = allOrdersCache.find(o => o.id === orderId);
+            if (!order) return;
+            const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleString() : 'Just now';
+            document.getElementById('modalOrderContent').innerHTML = `
+                <div class="bg-[#08140E] p-4 rounded-xl border border-[#1B3B2B] space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Time: ${timeStr}</span>
+                        <span class="text-cafe-gold font-bold">Status: ${order.status || 'Preparing'}</span>
+                    </div>
+                    <div class="text-white font-bold text-base">Customer: ${order.customerName || 'Guest'}</div>
+                    <div class="text-[#D4AF37] font-semibold text-xs">Table: ${order.tableNumber || '-'}</div>
+                </div>
+                <div class="space-y-1 pt-2">
+                    <span class="text-xs font-semibold uppercase text-slate-400">Complete Items Breakdown:</span>
+                    <div class="bg-[#08140E] p-3 rounded-xl border border-[#1B3B2B] text-white text-xs whitespace-pre-line leading-relaxed">
+                        ${order.items || 'No items listed'}
+                    </div>
+                </div>
+                <div class="flex justify-between items-center pt-3 border-t border-[#1B3B2B] font-bold text-base">
+                    <span class="text-slate-300">Total Amount:</span>
+                    <span class="text-cafe-gold text-lg">₹${order.totalAmount || 0}</span>
+                </div>
+            `;
+            document.getElementById('orderModal').classList.remove('hidden');
+        };
+
+        window.closeOrderModal = function() {
+            document.getElementById('orderModal').classList.add('hidden');
+        };
+
+        // Add Expense Form
+        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('expTitle').value.trim();
+            const category = document.getElementById('expCategory').value;
+            const amount = parseFloat(document.getElementById('expAmount').value);
+
+            try {
+                await addDoc(collection(db, "expenses"), {
+                    title: title,
+                    category: category,
+                    amount: amount,
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('expenseForm').reset();
+            } catch (err) { console.error(err); }
+        });
+    </script>
+</body>
+</html>
