@@ -668,6 +668,21 @@
       if (act.dataset.action === 'checkout') checkoutOrder();
     });
 
+    let loyaltyTimer = null;
+
+    function updateLoyaltyPreviewOnly() {
+      const visits = getCustomerVisits();
+      const sub = getSubtotal();
+      const diffForPoint = Math.max(0, LOYALTY_MIN_SPEND - sub);
+      const el = document.getElementById('loyalty-live-status');
+      if (!el) return;
+      el.textContent = isLoyaltyEligibleMode()
+        ? (sub >= LOYALTY_MIN_SPEND
+            ? `Qualifies for +1 loyalty visit stamp (${visits}/${LOYALTY_GIFT_VISITS}).`
+            : `Add ₹${diffForPoint} more to gain a loyalty point (${visits}/${LOYALTY_GIFT_VISITS}).`)
+        : 'Loyalty points are valid for Dine-In & Takeaway only (not Delivery).';
+    }
+
     document.addEventListener('input', (e) => {
       if (e.target.id === 'menu-search') { searchQuery = e.target.value; renderMenu(); }
       if (e.target.dataset.input === 'customerName') { customerName = e.target.value; saveCachedCustomer({ customerName }); }
