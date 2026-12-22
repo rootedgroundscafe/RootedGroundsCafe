@@ -1,569 +1,541 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rooted Grounds Cafe - Online Ordering</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cafe: {
-                            dark: '#08140E',
-                            card: '#11251B',
-                            accent: '#1B3B2B',
-                            green: '#2D6A4F',
-                            lightgreen: '#52B788',
-                            gold: '#D4AF37',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #08140E;
-            color: #E2E8F0;
-        }
-        h1, h2, h3, .font-serif {
-            font-family: 'Playfair Display', serif;
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #08140E;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1B3B2B;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #2D6A4F;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rooted Grounds Cafe &amp; Great Coffee, Freshly Crafted</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'background': '#08140E',
+            'on-background': '#E6F4E9',
+            'surface': '#11251B',
+            'surface-elevated': '#162E22',
+            'surface-subtle': '#0C1C14',
+            'on-surface': '#E6F4E9',
+            'on-surface-muted': '#A1AFA5',
+            'border-subtle': '#1B3B2B',
+            'outline': '#86948B',
+            'primary': '#2D6A4F',
+            'on-primary': '#F4FFF6',
+            'secondary': '#52B788',
+            'on-secondary': '#002113',
+            'accent': '#D4AF37',
+            'on-accent': '#241A00',
+            'accent-surface': '#241A00',
+            'success': '#52B788',
+            'on-success': '#002113',
+            'warning': '#E9C349',
+            'on-warning': '#241A00',
+            'error': '#FF897D',
+            'on-error': '#410002',
+            'error-container': '#690005',
+            'on-error-container': '#FFDAD6',
+            'parchment': '#EAE4D7',
+            'parchment-surface': '#F4EFE6',
+            'on-parchment': '#08140E',
+            'on-parchment-muted': '#3B4D42',
+            'parchment-border': '#CFC5B2',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+          },
+          fontFamily: {
+            'headline': ['"Playfair Display"', 'serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-cafe-lightgreen selection:text-cafe-dark">
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col">
 
-    <!-- Top Navigation -->
-    <header class="sticky top-0 z-50 bg-cafe-dark/95 backdrop-blur-md border-b border-cafe-accent/60 shadow-xl">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex flex-col">
-                <span class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-white drop-shadow">Rooted Grounds</span>
-                <span class="text-[10px] sm:text-xs uppercase tracking-widest text-cafe-gold font-semibold">Cafe &amp; Kitchen</span>
-            </div>
+    <!-- 1. Top Site Header -->
+    <header class="sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-sm">
+        <a href="index.html" class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded-full overflow-hidden border border-accent bg-surface flex items-center justify-center shrink-0">
+            <img src="logo.png" alt="Rooted Grounds Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+            <span class="material-symbols-outlined text-accent text-lg" style="display:none;" aria-hidden="true">eco</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-lg sm:text-xl text-on-surface leading-none whitespace-nowrap">Rooted Grounds</span>
+            <span class="text-[10px] font-label text-accent tracking-widest uppercase whitespace-nowrap">CAFE</span>
+          </div>
+        </a>
 
-            <div class="flex items-center space-x-4">
-                <button onclick="toggleCartDrawer(true)" class="relative bg-cafe-green hover:bg-cafe-lightgreen text-white px-5 py-2.5 rounded-xl font-medium transition-all duration-200 flex items-center space-x-2.5 shadow-lg">
-                    <i class="fa-solid fa-basket-shopping text-base"></i>
-                    <span class="hidden sm:inline font-semibold">My Order</span>
-                    <span id="cartBadge" class="absolute -top-2 -right-2 bg-cafe-gold text-cafe-dark text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-transform scale-100">0</span>
-                </button>
-            </div>
+        <nav aria-label="Site navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#story" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">About</a>
+          <a href="#spaces" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Spaces &amp; Delivery</a>
+          <a href="menu.html" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Full Menu</a>
+          <a href="#reserve" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Reserve</a>
+          <a href="#instagram" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Instagram</a>
+          <a href="#location-map" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Location</a>
+          <a href="#contact" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="menu.html" aria-label="Order Online Cart" class="inline-flex items-center gap-gutter-xs px-2.5 sm:px-gutter-md py-1.5 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning transition-colors whitespace-nowrap">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">shopping_bag</span>
+            <span class="hidden sm:inline text-sm font-label font-semibold">Order Online</span>
+            <span id="header-cart-count" class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-background text-accent text-xs font-label tabular-nums">0</span>
+          </a>
+          <button id="mobile-nav-open" type="button" aria-label="Open navigation menu" aria-controls="mobile-nav-drawer" aria-expanded="false" class="md:hidden w-9 h-9 rounded-DEFAULT bg-surface border border-border-subtle hover:border-accent text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">menu</span>
+          </button>
         </div>
+      </div>
     </header>
 
-    <!-- Hero Banner -->
-    <section class="relative bg-gradient-to-b from-cafe-card to-cafe-dark border-b border-cafe-accent/60 py-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:20px_20px]"></div>
-        <div class="max-w-4xl mx-auto text-center relative z-10 flex flex-col items-center">
-            
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-cafe-gold shadow-2xl bg-cafe-card mb-6 flex items-center justify-center transform hover:rotate-2 transition-transform duration-300">
-                <img src="logo.png" alt="Rooted Grounds Cafe Logo" class="w-full h-full object-cover" style="image-rendering: -webkit-optimize-contrast;" onerror="this.style.display='none'">
-            </div>
-
-            <span class="inline-block px-4 py-1.5 bg-cafe-gold/10 border border-cafe-gold/30 text-cafe-gold text-xs font-bold rounded-full uppercase tracking-widest mb-3 shadow-inner">Dine-In Online Menu</span>
-            <h1 class="text-3xl sm:text-5xl font-bold text-white mb-4 tracking-tight">Fresh Flavors, Cozy Vibes</h1>
-            <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">Explore our handcrafted drinks, delicious snacks, and comforting brews. Build your order and send it instantly to our kitchen via WhatsApp!</p>
-            <div class="flex flex-wrap justify-center gap-4 text-xs sm:text-sm text-slate-400 bg-cafe-dark/60 px-5 py-2.5 rounded-full border border-cafe-accent shadow-md">
-                <span class="flex items-center"><i class="fa-solid fa-location-dot text-cafe-gold mr-2"></i>Opposite Rudra Luxury Living, Lawgate Ashiana Road</span>
-            </div>
+    <!-- Mobile Slide-Over Hamburger Drawer -->
+    <div id="mobile-nav-backdrop" class="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs md:hidden" hidden>
+      <aside id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" class="fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-surface border-l border-border-subtle p-6 flex flex-col gap-5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-border-subtle pb-3">
+          <span class="font-headline text-lg text-on-surface">Rooted Grounds</span>
+          <button id="mobile-nav-close" type="button" aria-label="Close navigation menu" class="w-9 h-9 rounded-DEFAULT bg-surface-elevated border border-border-subtle hover:border-accent text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
         </div>
-    </section>
-
-    <!-- Main Content -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <div class="lg:col-span-8 space-y-8">
-            <div class="flex overflow-x-auto space-x-2.5 pb-2 scrollbar-none">
-                <button onclick="filterCategory('all')" id="tab-all" class="category-tab px-5 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap transition-all duration-200 bg-cafe-green text-white shadow-md">All Items</button>
-                <button onclick="filterCategory('drinks')" id="tab-drinks" class="category-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 bg-cafe-card text-slate-300 hover:bg-cafe-accent border border-cafe-accent">Drinks &amp; Shakes</button>
-                <button onclick="filterCategory('snacks')" id="tab-snacks" class="category-tab px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 bg-cafe-card text-slate-300 hover:bg-cafe-accent border border-cafe-accent">Snacks &amp; Fast Food</button>
-            </div>
-
-            <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <!-- Populated via JS -->
-            </div>
-        </div>
-
-        <div class="hidden lg:block lg:col-span-4">
-            <div class="sticky top-28 bg-cafe-card border border-cafe-accent rounded-2xl p-6 shadow-2xl flex flex-col max-h-[calc(100vh-8rem)]">
-                <div class="flex items-center justify-between pb-4 border-b border-cafe-accent">
-                    <h2 class="text-xl font-serif font-bold text-white flex items-center">
-                        <i class="fa-solid fa-receipt text-cafe-gold mr-2"></i> Your Cafe Order
-                    </h2>
-                    <span id="desktopItemCount" class="text-xs bg-cafe-green text-white px-2.5 py-1 rounded-full font-medium shadow">0 items</span>
-                </div>
-
-                <div id="desktopCartItems" class="flex-grow overflow-y-auto py-4 space-y-3 divide-y divide-cafe-accent/50">
-                    <div class="text-center py-12 text-slate-500">
-                        <i class="fa-solid fa-mug-hot text-4xl mb-3 opacity-40"></i>
-                        <p class="text-sm">Your cart is empty.<br>Select items from the menu to start order.</p>
-                    </div>
-                </div>
-
-                <div id="desktopCheckoutSection" class="pt-4 border-t border-cafe-accent space-y-4 hidden">
-                    <div class="space-y-3 bg-cafe-dark/60 p-3.5 rounded-xl border border-cafe-accent">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-cafe-gold">Dine-In Details</h3>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Your Name *</label>
-                            <input type="text" id="customerName" placeholder="e.g. Rahul Sharma" class="w-full bg-cafe-dark border border-cafe-accent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cafe-lightgreen">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Table Number *</label>
-                            <input type="text" id="tableNumber" placeholder="e.g. Table 4 or Patio 2" class="w-full bg-cafe-dark border border-cafe-accent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cafe-lightgreen">
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5 text-sm px-1">
-                        <div class="flex justify-between text-slate-400">
-                            <span>Subtotal</span>
-                            <span id="desktopSubtotal">₹0</span>
-                        </div>
-                        <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-cafe-accent">
-                            <span>Total Amount</span>
-                            <span id="desktopTotal" class="text-cafe-gold">₹0</span>
-                        </div>
-                    </div>
-
-                    <button onclick="sendOrderToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2.5">
-                        <i class="fa-brands fa-whatsapp text-lg"></i>
-                        <span>Send Order via WhatsApp</span>
-                    </button>
-                    <p class="text-[11px] text-center text-slate-500">Opens WhatsApp and syncs with live kitchen order tracker.</p>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Mobile Cart Drawer -->
-    <div id="cartDrawer" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity opacity-0 lg:hidden">
-        <div class="absolute inset-y-0 right-0 max-w-md w-full bg-cafe-card border-l border-cafe-accent shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300" id="cartDrawerContent">
-            <div class="p-5 flex items-center justify-between border-b border-cafe-accent">
-                <h2 class="text-lg font-serif font-bold text-white flex items-center">
-                    <i class="fa-solid fa-receipt text-cafe-gold mr-2"></i> Your Cafe Order
-                </h2>
-                <button onclick="toggleCartDrawer(false)" class="text-slate-400 hover:text-white p-2">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <div id="mobileCartItems" class="flex-grow overflow-y-auto p-5 space-y-3 divide-y divide-cafe-accent/50">
-                <!-- Populated via JS -->
-            </div>
-
-            <div id="mobileCheckoutSection" class="p-5 border-t border-cafe-accent space-y-4 bg-cafe-dark/80 hidden">
-                <div class="space-y-3 bg-cafe-dark p-3.5 rounded-xl border border-cafe-accent">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-cafe-gold">Dine-In Details</h3>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Your Name *</label>
-                        <input type="text" id="mobileCustomerName" placeholder="e.g. Rahul Sharma" class="w-full bg-cafe-card border border-cafe-accent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cafe-lightgreen">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Table Number *</label>
-                        <input type="text" id="mobileTableNumber" placeholder="e.g. Table 4 or Patio 2" class="w-full bg-cafe-card border border-cafe-accent rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cafe-lightgreen">
-                    </div>
-                </div>
-
-                <div class="space-y-1.5 text-sm">
-                    <div class="flex justify-between text-slate-400">
-                        <span>Subtotal</span>
-                        <span id="mobileSubtotal">₹0</span>
-                    </div>
-                    <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-cafe-accent">
-                        <span>Total Amount</span>
-                        <span id="mobileTotal" class="text-cafe-gold">₹0</span>
-                    </div>
-                </div>
-
-                <button onclick="sendOrderToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center space-x-2.5">
-                    <i class="fa-brands fa-whatsapp text-lg"></i>
-                    <span>Send Order via WhatsApp</span>
-                </button>
-            </div>
-        </div>
+        <nav aria-label="Mobile site navigation" class="flex flex-col gap-3">
+          <a href="#story" class="text-sm font-label text-on-surface hover:text-accent py-1">About</a>
+          <a href="#spaces" class="text-sm font-label text-on-surface hover:text-accent py-1">Spaces &amp; Delivery</a>
+          <a href="menu.html" class="text-sm font-label text-accent font-semibold py-1">Full Menu</a>
+          <a href="#reserve" class="text-sm font-label text-on-surface hover:text-accent py-1">Reserve</a>
+          <a href="#instagram" class="text-sm font-label text-on-surface hover:text-accent py-1">Instagram</a>
+          <a href="#location-map" class="text-sm font-label text-on-surface hover:text-accent py-1">Location</a>
+          <a href="#contact" class="text-sm font-label text-on-surface hover:text-accent py-1">Contact</a>
+        </nav>
+      </aside>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-cafe-dark border-t border-cafe-accent py-8 mt-auto text-center text-xs text-slate-400">
-        <div class="flex justify-center items-center space-x-2 mb-3">
-            <div class="w-8 h-8 rounded-full overflow-hidden border border-cafe-gold/50">
-                <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
-            </div>
-            <span class="font-serif text-sm text-slate-200 font-semibold">Rooted Grounds Cafe &amp; Kitchen</span>
+    <!-- 2. Editorial Hero -->
+    <section id="top" class="scroll-mt-16 relative overflow-hidden border-b border-border-subtle bg-background">
+      <img src="/IMG20261102002149.jpg.jpeg" alt="Rooted Grounds Cafe interior seating" class="cafe-photo absolute inset-0 w-full h-full object-cover opacity-40">
+      <div class="absolute inset-0 bg-gradient-to-b from-background/75 via-background/60 to-background"></div>
+
+      <div class="relative max-w-4xl mx-auto px-gutter-md lg:px-gutter-xl py-section flex flex-col items-center text-center gap-gutter-md">
+        <span class="inline-flex items-center px-gutter-md py-1 rounded-full bg-surface border border-border-subtle text-secondary text-xs font-label tracking-wider uppercase">
+          DINE-IN &amp; NOW DELIVERING · LAW GATE &amp; GREEN VALLEY
+        </span>
+
+        <h1 class="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold text-on-surface text-balance">
+          Great Coffee, Freshly Crafted Food — Everytime
+        </h1>
+
+        <p class="text-sm sm:text-base text-on-surface-muted max-w-prose text-pretty">
+          Your happy place between home and hustle. Enjoy unhurried dine-in tables or order straight to your place.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-2">
+          <a href="menu.html?mode=Delivery" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning transition-colors text-sm font-label font-semibold">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">delivery_dining</span>
+            <span>Order Delivery</span>
+          </a>
+          <a href="menu.html?mode=Dine-In" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary transition-colors text-sm font-label font-semibold">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">restaurant_menu</span>
+            <span>Order Dine-In</span>
+          </a>
+          <a href="#reserve" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-DEFAULT bg-surface border border-border-subtle hover:border-accent text-on-surface transition-colors text-sm font-label font-semibold">
+            <span class="material-symbols-outlined text-base text-accent" aria-hidden="true">event_seat</span>
+            <span>Reserve a Table</span>
+          </a>
         </div>
-        <p>Opposite Rudra Luxury Living, Lawgate Ashiana Road</p>
-        <p class="mt-3 text-cafe-gold/80 font-medium">&copy; 2026 All Rights Reserved.</p>
+      </div>
+    </section>
+
+    <!-- 3. Story (Warm Parchment Band) -->
+    <section id="story" class="scroll-mt-16 border-b border-parchment-border bg-parchment text-on-parchment">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6">
+          <div class="relative w-full h-80 rounded-lg overflow-hidden border border-parchment-border bg-surface shadow-md">
+            <img src="/burger fries.jpg" alt="Rooted Grounds cafe interior seating" class="cafe-photo w-full h-full object-cover object-center">
+          </div>
+        </div>
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="text-xs font-label text-primary tracking-wider uppercase font-semibold">The Rooted Grounds Story</span>
+          <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-on-parchment text-balance">
+            A Bench by the Window. A Table That Doesn&#39;t Rush You.
+          </h2>
+          <p class="text-sm sm:text-base text-on-parchment-muted text-pretty">
+            Rooted Grounds was built around one conviction: great coffee deserves a warm, unhurried room to be enjoyed in. Every ₹100+ order earns a loyalty stamp by phone number—reach 8 visits for a special loyalty gift.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-2 border-t border-parchment-border">
+            <div><span class="font-headline text-lg text-primary block">Sip</span><span class="text-xs text-on-parchment-muted">Fresh Brews &amp; Shakes</span></div>
+            <div><span class="font-headline text-lg text-primary block">Relax</span><span class="text-xs text-on-parchment-muted">Botanical Corners</span></div>
+            <div><span class="font-headline text-lg text-primary block">Bite</span><span class="text-xs text-on-parchment-muted">Crisp Plates</span></div>
+            <div><span class="font-headline text-lg text-primary block">8-Visit Gift</span><span class="text-xs text-on-parchment-muted">₹100+ Min Per Visit</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Spaces & Local Delivery -->
+    <section id="spaces" class="scroll-mt-16 border-b border-border-subtle bg-surface">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1 max-w-prose">
+            <span class="text-xs font-label text-accent tracking-wider uppercase font-semibold">Dine-In &amp; Local Delivery</span>
+            <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface text-balance">
+              Visit Our Cafe or Order Straight to Your Door
+            </h2>
+          </div>
+          <p class="text-sm text-on-surface-muted max-w-sm">
+            Delivering across Law Gate and Green Valley. ₹30 delivery fee applies on delivery orders below ₹120; free above ₹120.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+          <article class="bg-surface-elevated border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="/IMG_4636.JPG" alt="Rooted Grounds Dine-In Lounge" class="cafe-photo w-full h-56 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs font-label">
+                  <span class="text-secondary uppercase tracking-wider">Dine-In Lounge</span>
+                  <span class="text-on-surface-muted tabular-nums">10:00 AM – 11:30 PM</span>
+                </div>
+                <h3 class="font-headline text-xl text-on-surface">Rooted Grounds — Lawgate Ashiana Road</h3>
+                <p class="text-sm text-on-surface-muted">Opposite Rudra Luxury Living. Cozy booths, warm lighting, fresh shakes, burgers, and fries served directly to your table.</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-3 border-t border-border-subtle flex items-center justify-between">
+              <a href="menu.html?mode=Dine-In" class="px-gutter-md py-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary text-xs font-label font-semibold">Order for Table</a>
+              <a href="#reserve" class="text-xs font-label text-accent hover:text-secondary">Reserve a Table →</a>
+            </div>
+          </article>
+
+          <article class="bg-surface-elevated border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between">
+            <div>
+              <img src="/pexels-mediha-ekici-2150926769-31701975.jpg" alt="Rooted Grounds & Delivery" class="cafe-photo w-full h-56 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs font-label">
+                  <span class="text-accent uppercase tracking-wider">Now Delivering</span>
+                  <span class="text-on-surface-muted">Law Gate &amp; Green Valley</span>
+                </div>
+                <h3 class="font-headline text-xl text-on-surface">Fresh Delivery via WhatsApp</h3>
+                <p class="text-sm text-on-surface-muted">Select Law Gate or Green Valley, share your live GPS pin automatically, and get fresh orders sent to us.</p>
+              </div>
+            </div>
+            <div class="px-gutter-lg pb-gutter-lg pt-3 border-t border-border-subtle flex items-center justify-between">
+              <a href="menu.html?mode=Delivery" class="px-gutter-md py-2 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning text-xs font-label font-semibold">Start Delivery Order</a>
+              <a href="menu.html" class="text-xs font-label text-secondary hover:text-on-surface">Browse Full Menu →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Signature 4-Tile Showcase (links to separate menu.html) -->
+    <section id="signature" class="scroll-mt-16 border-b border-border-subtle bg-surface-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1 max-w-prose">
+            <span class="text-xs font-label text-accent tracking-wider uppercase font-semibold">Crafted Fresh Daily</span>
+            <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface">
+              Signature Favourites
+            </h2>
+          </div>
+          <a href="menu.html" class="inline-flex items-center gap-1.5 px-gutter-lg py-2 rounded-DEFAULT bg-surface border border-border-subtle hover:border-accent text-accent text-sm font-label font-semibold whitespace-nowrap self-start sm:self-auto">
+            <span>Open Full Online Menu</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div id="featured-tiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch"></div>
+      </div>
+    </section>
+
+    <!-- 6. Reserve a Table -->
+    <section id="reserve" class="scroll-mt-16 border-b border-parchment-border bg-parchment text-on-parchment">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <span class="text-xs font-label text-primary tracking-wider uppercase font-semibold">Book Your Corner</span>
+          <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-on-parchment text-balance">
+            Reserve a Table at Rooted Grounds
+          </h2>
+          <p class="text-sm text-on-parchment-muted text-pretty">
+            Planning a quiet study session, an evening catch-up, or a group hangout? Hold your table in seconds.
+          </p>
+        </div>
+
+        <form id="reserve-form" class="lg:col-span-7 bg-surface border border-border-subtle rounded-lg p-gutter-lg grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-label text-on-surface">Guest Name *</span>
+            <input id="res-name" type="text" required placeholder="e.g., Priya Kapoor" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-gutter-md py-2 text-sm text-on-surface focus:border-accent focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-label text-on-surface">Phone Number *</span>
+            <input id="res-phone" type="tel" required placeholder="+91 98765 43210" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-gutter-md py-2 text-sm text-on-surface tabular-nums focus:border-accent focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-label text-on-surface">Guests</span>
+            <select id="res-guests" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-gutter-md py-2 text-sm text-on-surface focus:border-accent focus:outline-none">
+              <option>2 Guests</option>
+              <option>4 Guests</option>
+              <option>6 Guests</option>
+              <option>8+ Group Table</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-label text-on-surface">Preferred Time</span>
+            <select id="res-time" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-gutter-md py-2 text-sm text-on-surface focus:border-accent focus:outline-none">
+              <option>Today · 6:30 PM</option>
+              <option>Today · 8:00 PM</option>
+              <option>Tomorrow · 1:00 PM</option>
+              <option>Tomorrow · 7:00 PM</option>
+            </select>
+          </label>
+          <div class="sm:col-span-2 flex flex-col gap-2 pt-1">
+            <div id="reserve-confirm-msg" class="rounded-DEFAULT bg-surface-elevated border border-secondary px-gutter-md py-2 text-xs text-on-surface" hidden>
+              Table request prepared! Opening WhatsApp to confirm your booking.
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary text-sm font-label font-semibold">
+              Confirm Table Reservation
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 7. Instagram Spotlight -->
+    <section id="instagram" class="scroll-mt-16 border-b border-border-subtle bg-surface">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div>
+            <span class="text-xs font-label text-accent tracking-wider uppercase font-semibold">@rootedgrounds_cafe</span>
+            <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-on-surface">
+              Fresh Pours &amp; Late-Evening Moments on Instagram
+            </h2>
+          </div>
+          <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-gutter-lg py-2 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning text-sm font-label font-semibold whitespace-nowrap self-start sm:self-auto">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">photo_camera</span>
+            <span>Follow @rootedgrounds_cafe</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+          <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="bg-surface-elevated border border-border-subtle hover:border-accent rounded-lg overflow-hidden flex flex-col">
+            <img src="/IMG_4636.JPG" alt="Dine-in seating" class="cafe-photo w-full h-48 object-cover">
+            <div class="p-gutter-md"><p class="text-xs font-label text-secondary uppercase">@rootedgrounds_cafe · Dine-In</p><p class="text-sm text-on-surface-muted mt-1">Low tables and cozy evenings opposite Rudra Luxury Living.</p></div>
+          </a>
+          <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="bg-surface-elevated border border-border-subtle hover:border-accent rounded-lg overflow-hidden flex flex-col">
+            <img src="cold-coffee.jpg" alt="Drinks and shakes" class="w-full h-48 object-cover bg-surface-subtle" onerror="this.onerror=null; this.src='logo.png';">
+            <div class="p-gutter-md"><p class="text-xs font-label text-accent uppercase">@rootedgrounds_cafe · Drinks &amp; Shakes</p><p class="text-sm text-on-surface-muted mt-1">Chilled mojitos, thick shakes, and fresh brews all day.</p></div>
+          </a>
+          <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="bg-surface-elevated border border-border-subtle hover:border-accent rounded-lg overflow-hidden flex flex-col">
+            <img src="chicken-smashed-burger.jpg" alt="Local delivery" class="w-full h-48 object-cover bg-surface-subtle" onerror="this.onerror=null; this.src='logo.png';">
+            <div class="p-gutter-md"><p class="text-xs font-label text-secondary uppercase">@rootedgrounds_cafe · Delivery</p><p class="text-sm text-on-surface-muted mt-1">Burgers, loaded fries, and pasta across Law Gate &amp; Green Valley.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.8 Location Map (ROOTED GROUNDS CAFE) -->
+    <section id="location-map" class="scroll-mt-16 border-b border-border-subtle bg-surface-subtle">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-label text-accent uppercase tracking-wider font-semibold">Find Us on Maps</span>
+            <h2 class="font-headline text-2xl sm:text-3xl font-bold text-on-surface mt-1">Rooted Grounds Cafe Location</h2>
+            <p class="text-sm text-on-surface-muted mt-1">Opposite Rudra Luxury Living, Lawgate Ashiana Road · Delivering in Law Gate &amp; Green Valley.</p>
+          </div>
+          <a href="https://maps.google.com/?q=ROOTED+GROUNDS+CAFE" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-label text-accent hover:text-secondary whitespace-nowrap">Open in Google Maps →</a>
+        </div>
+        <div class="rounded-lg overflow-hidden border border-border-subtle bg-surface">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3992.5853000200163!2d75.69413781160877!3d31.254073060142698!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391a5f002da1c6d9%3A0x29cc3cd926f1f2fe!2sROOTED%20GROUNDS%20CAFE!5e1!3m2!1sen!2sin!4v1797863600952!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-72 sm:h-80 rounded-lg"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Footer -->
+    <footer id="contact" class="bg-background border-t border-border-subtle py-10">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-on-surface-muted">
+        <div>
+          <p class="font-headline text-lg text-on-surface">Rooted Grounds Cafe</p>
+          <p>Opposite Rudra Luxury Living, Lawgate Ashiana Road · +91 70045 06648</p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <a href="menu.html" class="hover:text-accent">Full Menu</a>
+          <a href="admin.html" class="hover:text-accent">Admin Portal</a>
+          <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="hover:text-accent">Instagram</a>
+        </div>
+      </div>
     </footer>
+  </div>
 
-    <!-- Firebase SDK & App Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+  <script>
+    (function () {
+      const openBtn = document.getElementById('mobile-nav-open');
+      const closeBtn = document.getElementById('mobile-nav-close');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      if (!openBtn || !closeBtn || !backdrop) return;
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBkWpEAMd3EKCgC6I-Ka7kChvJfiGE7fjQ",
-            authDomain: "rooted-grounds-cafe.firebaseapp.com",
-            projectId: "rooted-grounds-cafe",
-            storageBucket: "rooted-grounds-cafe.firebasestorage.app",
-            messagingSenderId: "485686639638",
-            appId: "1:485686639638:web:0b700316862a2eadd74937"
-        };
+      function setDrawer(open) {
+        backdrop.hidden = !open;
+        openBtn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('overflow-hidden', open);
+      }
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+      openBtn.addEventListener('click', () => setDrawer(true));
+      closeBtn.addEventListener('click', () => setDrawer(false));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) setDrawer(false);
+      });
+      backdrop.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setDrawer(false));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.hidden) setDrawer(false);
+      });
+    })();
 
-        // Menu Data
-        const menuData = [
-            { id: 'm1', name: 'Blue Curacao Mojito', category: 'drinks', desc: 'Refreshing sweet & citrusy blue curacao mojito with mint and lime', price: 59, variantName: 'Standard' },
-            { id: 'm2', name: 'Grenadine Mojito', category: 'drinks', desc: 'Sweet pomegranate syrup blended with fresh mint and sparkling soda', price: 59, variantName: 'Standard' },
-            { id: 'm3', name: 'Green Apple Mojito', category: 'drinks', desc: 'Crisp green apple flavour infused with mint leaves and lime', price: 59, variantName: 'Standard' },
-            { id: 'm4', name: 'Blue Berry Mojito', category: 'drinks', desc: 'Juicy blueberry puree muddled with fresh mint and sparkling soda', price: 59, variantName: 'Standard' },
-            { id: 'm5', name: 'Mojito Mint (Classic)', category: 'drinks', desc: 'Classic refreshing cuban style mojito with fresh mint and lime', price: 59, variantName: 'Standard' },
-            { id: 'm6', name: 'Green Mint Mojito', category: 'drinks', desc: 'Cooling vibrant green mint refreshment with a zesty finish', price: 59, variantName: 'Standard' },
-            { id: 'sh1', name: 'Chocolate Oreo Shake', category: 'drinks', desc: 'Rich chocolate milkshake blended with crushed oreo cookies', price: 79, variantName: 'Standard' },
-            { id: 'sh2', name: 'Black Current Shake', category: 'drinks', desc: 'Creamy milkshake infused with sweet and tangy black currant flavor', price: 79, variantName: 'Standard' },
-            { id: 'sh3', name: 'Strawberry Shake', category: 'drinks', desc: 'Classic creamy shake with sweet strawberry goodness', price: 79, variantName: 'Standard' },
-            { id: 'sh4', name: 'Choco Loaded Shake', category: 'drinks', desc: 'Extremely rich thick shake loaded with extra chocolate syrup and toppings', price: 79, variantName: 'Standard' },
-            { id: 'd3', name: 'Ginger Tea', category: 'drinks', desc: 'Freshly brewed aromatic ginger spiced tea', price: 19, variantName: 'Standard' },
-            { id: 'd4', name: 'Elaichi Tea', category: 'drinks', desc: 'Classic cardamom infused warm tea', price: 19, variantName: 'Standard' },
-            { id: 'd5', name: 'Hot Coffee', category: 'drinks', desc: 'Warm and comforting classic hot coffee', price: 19, variantName: 'Standard' },
-            { id: 'd6', name: 'Lemon Iced Tea', category: 'drinks', desc: 'Refreshing chilled iced tea with fresh lemon', price: 59, variantName: 'Standard' },
-            { id: 'd7', name: 'Iced Americano', category: 'drinks', desc: 'Chilled bold espresso over ice', price: 59, variantName: 'Standard' },
-            { id: 'd8', name: 'Cold Coffee', category: 'drinks', desc: 'Blended creamy chilled coffee delight', price: 79, variantName: 'Standard' },
-            { id: 'd9', name: 'Hot Chocolate', category: 'drinks', desc: 'Rich and velvety warm hot chocolate', price: 79, variantName: 'Standard' },
-            { id: 's1', name: 'Veg Burger', category: 'snacks', desc: 'Crispy veggie patty with fresh lettuce and signature sauce', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's2', name: 'Chicken Smashed Burger', category: 'snacks', desc: 'Juicy smashed chicken patty packed with savory flavor', hasVariants: true, variants: [{ name: 'Single', price: 89 }, { name: 'Double', price: 119 }] },
-            { id: 's3', name: 'Chicken Crispy Burger', category: 'snacks', desc: 'Extra crispy fried chicken fillet with special dressing', hasVariants: true, variants: [{ name: 'Single', price: 119 }, { name: 'Double', price: 149 }] },
-            { id: 's4', name: 'White Sauce Pasta', category: 'snacks', desc: 'Creamy herb-infused Italian white sauce pasta (Full Plate)', price: 149, variantName: 'Full Plate' },
-            { id: 's5', name: 'Saucy Fried Panner', category: 'snacks', desc: 'Crispy fried paneer cubes tossed in tangy signature sauce (Full Plate)', price: 119, variantName: 'Full Plate' },
-            { id: 's6', name: 'Pan Grilled Spicy Chicken', category: 'snacks', desc: 'Tender chicken grilled with spicy herbs and seasonings', hasVariants: true, variants: [{ name: 'Half', price: 89 }, { name: 'Full', price: 109 }] },
-            { id: 's7', name: 'Chicken Nuggets', category: 'snacks', desc: 'Golden fried crispy chicken nuggets', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's8', name: 'Chicken Seekh Kababs', category: 'snacks', desc: 'Flavorful spiced seekh kababs', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's9', name: 'Veg Cheese Nuggets', category: 'snacks', desc: 'Crispy exterior with gooey cheese and veggie filling', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's10', name: 'Potato Cheese Pop', category: 'snacks', desc: 'Bite-sized crispy potato and cheese poppers', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's11', name: 'Potato Wedges', category: 'snacks', desc: 'Seasoned potato wedges fried to golden perfection', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's12', name: 'Salted Fried', category: 'snacks', desc: 'Classic crispy salted French fries', hasVariants: true, variants: [{ name: 'Single', price: 79 }, { name: 'Double', price: 99 }] },
-            { id: 's13', name: 'Peri-Peri Fries', category: 'snacks', desc: 'Crispy fries tossed in spicy peri-peri seasoning', hasVariants: true, variants: [{ name: 'Single', price: 89 }, { name: 'Double', price: 109 }] },
-            { id: 's14', name: 'Salted Crinkled Fried', category: 'snacks', desc: 'Crispy crinkle-cut salted fries', hasVariants: true, variants: [{ name: 'Single', price: 89 }, { name: 'Double', price: 109 }] },
-            { id: 's15', name: 'Peanut Butter Sandwitch', category: 'snacks', desc: 'Nutty and delicious peanut butter sandwich', hasVariants: true, variants: [{ name: 'Single', price: 49 }, { name: 'Double', price: 99 }] },
-            { id: 's16', name: 'Grilled Cheese Sandwitch', category: 'snacks', desc: 'Buttery toasted sandwich loaded with melted cheese', hasVariants: true, variants: [{ name: 'Single', price: 49 }, { name: 'Double', price: 99 }] },
-            { id: 's17', name: 'Veg Loaded Fries', category: 'snacks', desc: 'Fries with cheesy potato patties and sauces', price: 99, variantName: 'Full Plate' },
-            { id: 's18', name: 'Chicken Loaded Fries', category: 'snacks', desc: 'Fries loaded with savory chicken keema and signature dressings', price: 119, variantName: 'Full Plate' }
-        ];
+    document.querySelectorAll('img.cafe-photo').forEach(img => {
+      const candidates = ['/IMG_4636.JPG', '/IMG_5097.JPG.jpeg', 'logo.png'];
+      let i = 0;
+      img.addEventListener('error', () => {
+        i += 1;
+        if (i < candidates.length) img.src = candidates[i];
+        else img.style.display = 'none';
+      });
+    });
+  </script>
 
-        let cart = [];
-        let currentFilter = 'all';
+  <script type="module">
+    import { db, CAFE_WHATSAPP_NUMBER, SEED_MENU_ITEMS, escapeHTML, loadCachedCustomer, saveCachedCustomer, loadCachedCart, saveCachedCart } from './firebase-config.js';
+    import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
-        window.filterCategory = function(category) {
-            currentFilter = category;
-            document.querySelectorAll('.category-tab').forEach(btn => {
-                btn.classList.remove('bg-cafe-green', 'text-white', 'shadow-md');
-                btn.classList.add('bg-cafe-card', 'text-slate-300', 'border', 'border-cafe-accent');
-            });
-            const activeBtn = document.getElementById(`tab-${category}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('bg-cafe-card', 'text-slate-300', 'border', 'border-cafe-accent');
-                activeBtn.classList.add('bg-cafe-green', 'text-white', 'shadow-md');
-            }
-            renderMenu(category);
-        };
+    const cached = loadCachedCustomer();
+    if (cached.customerName) document.getElementById('res-name').value = cached.customerName;
+    if (cached.customerPhone) document.getElementById('res-phone').value = cached.customerPhone;
 
-        function getCartQuantity(cartKey) {
-            const item = cart.find(c => c.cartKey === cartKey);
-            return item ? item.quantity : 0;
-        }
+    const FEATURED_IMAGES = {
+      d8: 'cold-coffee.jpg',
+      sh1: 'chocolate-oreo-shake.jpg',
+      s2_single: 'chicken-smashed-burger.jpg',
+      s13_single: 'peri-peri-fries.jpg'
+    };
 
-        function renderMenu(category) {
-            const grid = document.getElementById('menuGrid');
-            grid.innerHTML = '';
+    function updateHeaderCount() {
+      const cart = loadCachedCart();
+      const total = cart.reduce((s, e) => s + Number(e.qty || 0), 0);
+      document.getElementById('header-cart-count').textContent = total;
+    }
 
-            const filtered = category === 'all' 
-                ? menuData 
-                : menuData.filter(item => item.category === category);
+    function renderFeaturedTiles(items) {
+      const featuredIds = ['d8', 'sh1', 's2_single', 's13_single'];
+      const picks = featuredIds.map(id => items.find(i => i.id === id)).filter(Boolean);
+      const list = picks.length === 4 ? picks : items.slice(0, 4);
 
-            filtered.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'bg-cafe-card border border-cafe-accent rounded-2xl p-5 flex flex-col justify-between hover:border-cafe-lightgreen/50 transition-all duration-200 shadow-xl';
-                
-                let html = `
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="font-serif font-bold text-lg text-white">${item.name}</h3>
-                            <span class="text-[10px] px-2.5 py-1 rounded-full bg-cafe-dark border border-cafe-accent text-cafe-gold uppercase tracking-wider font-semibold">${item.category}</span>
-                        </div>
-                        <p class="text-slate-400 text-xs mb-4 line-clamp-2 leading-relaxed">${item.desc}</p>
-                    </div>
-                `;
+      document.getElementById('featured-tiles-grid').innerHTML = list.map(item => {
+        const variants = Array.isArray(item.variants) && item.variants.length
+          ? item.variants
+          : [{ label: 'Standard', price: Number(item.price || 0) }];
+        const priceLabel = variants.length > 1 ? `₹${variants[0].price} / ₹${variants[1].price}` : `₹${variants[0].price}`;
+        const available = item.available !== false;
+        const imgSrc = item.imageUrl || FEATURED_IMAGES[item.id] || 'logo.png';
 
-                if (item.hasVariants) {
-                    html += `
-                        <div class="space-y-3 mt-auto">
-                            <div class="grid grid-cols-2 gap-2.5">
-                    `;
-                    item.variants.forEach((v) => {
-                        const cartKey = `${item.id}-${v.name}`;
-                        const qty = getCartQuantity(cartKey);
-
-                        if (qty > 0) {
-                            html += `
-                                <div class="bg-cafe-dark border border-cafe-lightgreen/60 p-2 rounded-xl flex flex-col justify-between shadow-sm">
-                                    <span class="text-[11px] text-slate-300 font-medium truncate">${v.name}</span>
-                                    <div class="flex items-center justify-between mt-1">
-                                        <button onclick="updateQuantity('${cartKey}', -1)" class="w-7 h-7 bg-cafe-accent hover:bg-red-900/60 text-white rounded-lg flex items-center justify-center transition-colors text-xs font-bold">-</button>
-                                        <span class="text-sm font-bold text-cafe-gold px-2">${qty}</span>
-                                        <button onclick="updateQuantity('${cartKey}', 1)" class="w-7 h-7 bg-cafe-green hover:bg-cafe-lightgreen text-white rounded-lg flex items-center justify-center transition-colors text-xs font-bold">+</button>
-                                    </div>
-                                </div>
-                            `;
-                        } else {
-                            html += `
-                                <button onclick="addToCart('${item.id}', '${v.name}', ${v.price})" class="bg-cafe-dark hover:bg-cafe-green/40 border border-cafe-accent hover:border-cafe-lightgreen text-left p-3 rounded-xl transition-all flex flex-col justify-between group shadow-sm">
-                                    <span class="text-xs text-slate-300 font-medium group-hover:text-white">${v.name}</span>
-                                    <span class="text-sm font-bold text-cafe-gold mt-1.5">₹${v.price}</span>
-                                </button>
-                            `;
-                        }
-                    });
-                    html += `</div></div>`;
-                } else {
-                    const cartKey = `${item.id}-${item.variantName}`;
-                    const qty = getCartQuantity(cartKey);
-
-                    if (qty > 0) {
-                        html += `
-                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-cafe-accent/60">
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block font-medium">${item.variantName}</span>
-                                    <span class="text-base font-bold text-cafe-gold">₹${item.price}</span>
-                                </div>
-                                <div class="flex items-center bg-cafe-dark border border-cafe-lightgreen/60 rounded-xl overflow-hidden shadow-md">
-                                    <button onclick="updateQuantity('${cartKey}', -1)" class="px-3 py-2 text-white bg-cafe-accent hover:bg-red-900/60 transition-colors font-bold text-xs">-</button>
-                                    <span class="px-3 text-xs font-bold text-cafe-gold">${qty}</span>
-                                    <button onclick="updateQuantity('${cartKey}', 1)" class="px-3 py-2 text-white bg-cafe-green hover:bg-cafe-lightgreen transition-colors font-bold text-xs">+</button>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        html += `
-                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-cafe-accent/60">
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block font-medium">${item.variantName}</span>
-                                    <span class="text-base font-bold text-cafe-gold">₹${item.price}</span>
-                                </div>
-                                <button onclick="addToCart('${item.id}', '${item.variantName}', ${item.price})" class="bg-cafe-green hover:bg-cafe-lightgreen text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-md flex items-center space-x-1.5">
-                                    <i class="fa-solid fa-plus text-[10px]"></i>
-                                    <span>Add</span>
-                                </button>
-                            </div>
-                        `;
-                    }
+        return `
+          <article class="bg-surface-elevated border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between">
+            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.name)}" class="w-full h-44 object-cover bg-surface-subtle" onerror="this.onerror=null; this.src='logo.png';">
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-headline text-lg text-on-surface">${escapeHTML(item.name)}</h3>
+                <p class="text-xs text-on-surface-muted mt-1">${escapeHTML(item.description)}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-border-subtle">
+                <span class="text-sm font-semibold text-accent tabular-nums">${priceLabel}</span>
+                ${available
+                  ? `<button type="button" data-quick-order="${escapeHTML(item.id)}" class="px-3 py-1 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary text-xs font-label font-semibold">Order</button>`
+                  : `<span class="text-xs text-error">Unavailable</span>`
                 }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
 
-                card.innerHTML = html;
-                grid.appendChild(card);
-            });
-        }
+    let currentItems = [...SEED_MENU_ITEMS];
+    renderFeaturedTiles(currentItems);
+    updateHeaderCount();
 
-        window.addToCart = function(itemId, variantName, price) {
-            const itemDef = menuData.find(m => m.id === itemId);
-            const cartKey = `${itemId}-${variantName}`;
-            
-            const existingIndex = cart.findIndex(c => c.cartKey === cartKey);
-            if (existingIndex > -1) {
-                cart[existingIndex].quantity += 1;
-            } else {
-                cart.push({
-                    cartKey: cartKey,
-                    id: itemId,
-                    name: itemDef.name,
-                    variant: variantName,
-                    price: price,
-                    quantity: 1
-                });
-            }
+    onSnapshot(collection(db, 'menuItems'), (snap) => {
+      if (snap.empty) return;
+      const list = [];
+      snap.forEach(d => list.push({ id: d.id, ...(d.data() || {}) }));
+      currentItems = list;
+      renderFeaturedTiles(currentItems);
+    });
 
-            updateCartUI();
-            renderMenu(currentFilter);
-        };
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-order]');
+      if (!btn) return;
+      const itemId = btn.dataset.quickOrder;
+      const item = currentItems.find(i => i.id === itemId);
+      if (!item || item.available === false) return;
+      const v = (Array.isArray(item.variants) && item.variants[0]) || { label: 'Standard', price: Number(item.price || 0) };
+      const key = `${item.id}__${v.label}`;
+      const cart = loadCachedCart();
+      const existing = cart.find(c => c.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, itemId: item.id, name: item.name, variantLabel: v.label, price: Number(v.price || item.price || 0), qty: 1 });
+      saveCachedCart(cart);
+      updateHeaderCount();
+      window.location.href = 'menu.html';
+    });
 
-        window.updateQuantity = function(cartKey, change) {
-            const index = cart.findIndex(c => c.cartKey === cartKey);
-            if (index > -1) {
-                cart[index].quantity += change;
-                if (cart[index].quantity <= 0) {
-                    cart.splice(index, 1);
-                }
-            }
-            updateCartUI();
-            renderMenu(currentFilter);
-        };
-
-        window.removeFromCart = function(cartKey) {
-            cart = cart.filter(c => c.cartKey !== cartKey);
-            updateCartUI();
-            renderMenu(currentFilter);
-        };
-
-        function updateCartUI() {
-            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-            document.getElementById('cartBadge').innerText = totalCount;
-            document.getElementById('desktopItemCount').innerText = `${totalCount} item${totalCount === 1 ? '' : 's'}`;
-
-            const desktopContainer = document.getElementById('desktopCartItems');
-            const mobileContainer = document.getElementById('mobileCartItems');
-            const desktopCheckout = document.getElementById('desktopCheckoutSection');
-            const mobileCheckout = document.getElementById('mobileCheckoutSection');
-
-            if (cart.length === 0) {
-                const emptyHTML = `
-                    <div class="text-center py-12 text-slate-500">
-                        <i class="fa-solid fa-mug-hot text-4xl mb-3 opacity-40"></i>
-                        <p class="text-sm">Your cart is empty.<br>Select items from the menu to start order.</p>
-                    </div>
-                `;
-                desktopContainer.innerHTML = emptyHTML;
-                mobileContainer.innerHTML = emptyHTML;
-                desktopCheckout.classList.add('hidden');
-                mobileCheckout.classList.add('hidden');
-            } else {
-                desktopCheckout.classList.remove('hidden');
-                mobileCheckout.classList.remove('hidden');
-
-                let itemsHTML = '';
-                cart.forEach(item => {
-                    itemsHTML += `
-                        <div class="py-3 flex items-center justify-between">
-                            <div class="pr-2 flex-grow">
-                                <h4 class="text-white text-sm font-semibold">${item.name}</h4>
-                                <span class="text-xs text-slate-400">${item.variant} • ₹${item.price} each</span>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <div class="flex items-center bg-cafe-dark border border-cafe-accent rounded-lg overflow-hidden shadow-inner">
-                                    <button onclick="updateQuantity('${item.cartKey}', -1)" class="px-2.5 py-1 text-slate-400 hover:text-white hover:bg-cafe-accent transition-colors">-</button>
-                                    <span class="px-2 text-xs font-semibold text-white">${item.quantity}</span>
-                                    <button onclick="updateQuantity('${item.cartKey}', 1)" class="px-2.5 py-1 text-slate-400 hover:text-white hover:bg-cafe-accent transition-colors">+</button>
-                                </div>
-                                <span class="text-xs font-bold text-cafe-gold w-12 text-right">₹${item.price * item.quantity}</span>
-                                <button onclick="removeFromCart('${item.cartKey}')" class="text-red-400 hover:text-red-300 p-1.5 transition-colors hover:bg-red-500/10 rounded" title="Remove item">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                desktopContainer.innerHTML = itemsHTML;
-                mobileContainer.innerHTML = itemsHTML;
-
-                document.getElementById('desktopSubtotal').innerText = `₹${subtotal}`;
-                document.getElementById('desktopTotal').innerText = `₹${subtotal}`;
-                document.getElementById('mobileSubtotal').innerText = `₹${subtotal}`;
-                document.getElementById('mobileTotal').innerText = `₹${subtotal}`;
-            }
-        }
-
-        window.toggleCartDrawer = function(open) {
-            const drawer = document.getElementById('cartDrawer');
-            const content = document.getElementById('cartDrawerContent');
-            if (open) {
-                drawer.classList.remove('hidden');
-                setTimeout(() => {
-                    drawer.classList.remove('opacity-0');
-                    content.classList.remove('translate-x-full');
-                }, 10);
-            } else {
-                drawer.classList.add('opacity-0');
-                content.classList.add('translate-x-full');
-                setTimeout(() => {
-                    drawer.classList.add('hidden');
-                }, 300);
-            }
-        };
-
-        window.sendOrderToWhatsApp = async function() {
-            const nameInput = document.getElementById('customerName').value.trim() || document.getElementById('mobileCustomerName').value.trim();
-            const tableInput = document.getElementById('tableNumber').value.trim() || document.getElementById('mobileTableNumber').value.trim();
-
-            if (!nameInput) {
-                alert('Please enter your name for the dine-in order.');
-                document.getElementById('customerName').focus();
-                return;
-            }
-            if (!tableInput) {
-                alert('Please enter your Table Number for dine-in service.');
-                document.getElementById('tableNumber').focus();
-                return;
-            }
-
-            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const itemsSummary = cart.map(item => `${item.name} (${item.variant}) x ${item.quantity}`).join(', ');
-
-            // 1. Prepare WhatsApp URL immediately (prevents Safari popup blocker)
-            let message = "🍽️ *NEW DINE-IN ORDER* 🍽️\n";
-            message += "------------------------------------\n";
-            message += `👤 *Customer:* ${nameInput}\n`;
-            message += `📍 *Table Number:* ${tableInput}\n`;
-            message += "------------------------------------\n\n";
-            message += "*Items Ordered:*\n";
-
-            cart.forEach((item, index) => {
-                message += `${index + 1}. ${item.name} (${item.variant}) x ${item.quantity} - ₹${item.price * item.quantity}\n`;
-            });
-
-            message += "\n------------------------------------\n";
-            message += `💰 *Total Amount:* ₹${subtotal}\n`;
-            message += "------------------------------------\n";
-            message += "_Sent via Rooted Grounds Online Ordering_";
-
-            const cafeWhatsAppNumber = "917004506648"; 
-            const encodedMessage = encodeURIComponent(message);
-            const whatsappURL = `https://wa.me/${cafeWhatsAppNumber}?text=${encodedMessage}`;
-
-            // 2. Open WhatsApp instantly on mobile Safari
-            window.location.href = whatsappURL;
-
-            // 3. Save to Firebase Firestore in the background
-            try {
-                await addDoc(collection(db, "orders"), {
-                    customerName: nameInput,
-                    tableNumber: tableInput,
-                    items: itemsSummary,
-                    totalAmount: subtotal,
-                    status: "Preparing",
-                    createdAt: serverTimestamp()
-                });
-            } catch (e) {
-                console.error("Error saving order to Firestore:", e);
-            }
-        };
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderMenu('all');
-            updateCartUI();
-        });
-    </script>
+    document.getElementById('reserve-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('res-name').value.trim();
+      const phone = document.getElementById('res-phone').value.trim();
+      const guests = document.getElementById('res-guests').value;
+      const time = document.getElementById('res-time').value;
+      if (!name || !phone) return;
+      saveCachedCustomer({ customerName: name, customerPhone: phone });
+      document.getElementById('reserve-confirm-msg').hidden = false;
+      const msg = `🍽️ *TABLE RESERVATION REQUEST* 🍽️\n👤 *Guest:* ${name}\n📞 *Phone:* ${phone}\n👥 *Party:* ${guests}\n🕒 *Time:* ${time}\n📍 *Location:* Rooted Grounds Cafe, Opposite ILA, Lawgate Ashiana Road`;
+      const url = `https://wa.me/${CAFE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      const isMobileOrSafari = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/^((?!chrome|android).)*safari/i.test(navigator.userAgent));
+      if (isMobileOrSafari) window.location.href = url;
+      else window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  </script>
 </body>
 </html>
+```[cite: 23, 24, 25, 28]

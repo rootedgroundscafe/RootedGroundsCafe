@@ -1,802 +1,875 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rooted Grounds Cafe - Admin Portal</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cafe: {
-                            dark: '#08140E',
-                            card: '#11251B',
-                            accent: '#1B3B2B',
-                            green: '#2D6A4F',
-                            lightgreen: '#52B788',
-                            gold: '#D4AF37',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #08140E; color: #E2E8F0; }
-        .font-serif { font-family: 'Playfair Display', serif; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #08140E; }
-        ::-webkit-scrollbar-thumb { background: #1B3B2B; border-radius: 3px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rooted Grounds — Admin Command Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'background': '#08140E',
+            'on-background': '#E6F4E9',
+            'surface': '#11251B',
+            'surface-elevated': '#162E22',
+            'surface-subtle': '#0C1C14',
+            'on-surface': '#E6F4E9',
+            'on-surface-muted': '#A1AFA5',
+            'border-subtle': '#1B3B2B',
+            'outline': '#86948B',
+            'primary': '#2D6A4F',
+            'on-primary': '#F4FFF6',
+            'secondary': '#52B788',
+            'on-secondary': '#002113',
+            'accent': '#D4AF37',
+            'on-accent': '#241A00',
+            'accent-surface': '#241A00',
+            'error': '#FF897D',
+            'on-error-container': '#FFDAD6',
+            'error-container': '#690005',
+            'warning': '#E9C349',
+          },
+          borderRadius: { 'sm': '6px', 'DEFAULT': '10px', 'md': '12px', 'lg': '16px', 'full': '9999px' },
+          fontFamily: { 'headline': ['"Playfair Display"', 'serif'], 'body': ['"Plus Jakarta Sans"', 'sans-serif'], 'label': ['"Plus Jakarta Sans"', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-cafe-lightgreen selection:text-cafe-dark">
+<body class="bg-background text-on-surface font-body antialiased">
 
-    <!-- LOGIN SCREEN -->
-    <div id="loginScreen" class="fixed inset-0 z-50 bg-[#08140E] flex items-center justify-center p-4">
-        <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-8 max-w-md w-full shadow-2xl relative">
-            <div class="text-center mb-6">
-                <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-[#D4AF37] mx-auto mb-3 bg-[#08140E] flex items-center justify-center">
-                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-white mb-1" id="formTitle">Admin Sign In</h2>
-                <p class="text-xs text-slate-400">Rooted Grounds Cafe & Kitchen</p>
+  <main id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface border border-border-subtle rounded-lg p-6 sm:p-8 flex flex-col gap-5">
+      <div class="flex flex-col items-center text-center gap-2">
+        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-accent bg-surface-subtle flex items-center justify-center">
+          <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none';">
+        </div>
+        <h1 id="auth-heading" class="font-headline text-2xl text-on-surface">Admin Sign In</h1>
+        <p class="text-xs text-on-surface-muted">Rooted Grounds Cafe &amp; Kitchen</p>
+      </div>
+      <form id="signin-form" class="flex flex-col gap-3.5" novalidate>
+        <input id="signin-email" type="email" required placeholder="admin@rootedgrounds.com" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2.5 text-sm text-on-surface">
+        <input id="signin-password" type="password" required placeholder="Password" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2.5 text-sm text-on-surface">
+        <button id="toggle-forgot-btn" type="button" class="self-end text-xs text-accent hover:text-secondary">Forgot Password?</button>
+        <div id="auth-error-box" class="rounded-DEFAULT bg-error-container border border-error px-3 py-2 text-xs text-on-error-container" hidden>Unauthorized</div>
+        <button type="submit" class="w-full py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary text-sm font-label font-semibold">Sign In to Dashboard</button>
+      </form>
+      <form id="reset-form" class="flex flex-col gap-3.5" hidden novalidate>
+        <input id="reset-email" type="email" required placeholder="Registered admin email" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2.5 text-sm text-on-surface">
+        <div id="reset-status-box" class="rounded-DEFAULT bg-surface-elevated border border-secondary px-3 py-2 text-xs text-on-surface" hidden>Reset link sent.</div>
+        <button type="submit" class="w-full py-2.5 rounded-DEFAULT bg-primary text-on-primary text-sm font-label font-semibold">Send Reset Link</button>
+        <button id="back-to-signin-btn" type="button" class="self-center text-xs text-accent">← Back to Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="dashboard-view" class="min-h-screen flex flex-col lg:flex-row" hidden>
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-surface-subtle border-r border-border-subtle p-6 justify-between">
+      <div class="flex flex-col gap-6">
+        <div><span class="font-headline text-xl text-on-surface block">Rooted Grounds</span><span class="text-[10px] font-label text-accent uppercase tracking-widest">Command Center</span></div>
+        <nav class="flex flex-col gap-1.5">
+          <button type="button" data-tab="analytics" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-label">Analytics</button>
+          <button type="button" data-tab="orders" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label">Orders</button>
+          <button type="button" data-tab="menu" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label">Menu &amp; Offers</button>
+          <button type="button" data-tab="settings" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label">Store Controls</button>
+          <button type="button" data-tab="inventory" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label">Inventory &amp; Exp</button>
+          <button type="button" data-tab="loyalty" class="admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label">Loyalty &amp; Alerts</button>
+        </nav>
+      </div>
+      <div class="flex flex-col gap-2 pt-4 border-t border-border-subtle">
+        <span id="admin-session-email" class="text-xs text-on-surface-muted truncate">Admin</span>
+        <button type="button" data-action="signout" class="w-full py-2 rounded-DEFAULT bg-surface border border-border-subtle text-xs font-label text-on-surface hover:border-error">Sign Out</button>
+      </div>
+    </aside>
+
+    <header class="lg:hidden sticky top-0 z-30 bg-background border-b border-border-subtle">
+      <div class="px-4 h-14 flex items-center justify-between gap-2">
+        <span class="font-headline text-base text-on-surface truncate">Rooted Grounds / Admin</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-action="signout" class="px-3 py-1.5 rounded-DEFAULT bg-surface border border-border-subtle text-xs">Sign Out</button>
+          <button id="admin-mobile-nav-open" type="button" aria-label="Open admin navigation" aria-controls="admin-mobile-nav-drawer" aria-expanded="false" class="w-9 h-9 rounded-DEFAULT bg-surface border border-border-subtle hover:border-accent text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="admin-mobile-nav-backdrop" class="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs lg:hidden" hidden>
+      <aside id="admin-mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Admin navigation" class="fixed inset-y-0 right-0 w-72 max-w-[85vw] bg-surface border-l border-border-subtle p-6 flex flex-col justify-between gap-6 shadow-2xl">
+        <div class="flex flex-col gap-5">
+          <div class="flex items-center justify-between border-b border-border-subtle pb-3">
+            <div>
+              <span class="font-headline text-lg text-on-surface block">Rooted Grounds</span>
+              <span class="text-[10px] font-label text-accent uppercase tracking-widest">Command Center</span>
             </div>
+            <button id="admin-mobile-nav-close" type="button" aria-label="Close admin navigation" class="w-9 h-9 rounded-DEFAULT bg-surface-elevated border border-border-subtle hover:border-accent text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav class="flex flex-col gap-1.5">
+            <button type="button" data-tab="analytics" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full bg-primary text-on-primary text-sm font-label">Analytics</button>
+            <button type="button" data-tab="orders" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label">Orders</button>
+            <button type="button" data-tab="menu" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label">Menu &amp; Offers</button>
+            <button type="button" data-tab="settings" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label">Store Controls</button>
+            <button type="button" data-tab="inventory" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label">Inventory &amp; Exp</button>
+            <button type="button" data-tab="loyalty" class="admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label">Loyalty &amp; Alerts</button>
+          </nav>
+        </div>
+        <button type="button" data-action="signout" class="w-full py-2.5 rounded-DEFAULT bg-surface-elevated border border-border-subtle text-xs font-label text-on-surface hover:border-error">Sign Out</button>
+      </aside>
+    </div>
 
-            <!-- Sign In Form -->
-            <form id="loginForm" class="space-y-4 text-xs">
-                <div>
-                    <label class="block font-medium text-slate-300 mb-1">Admin Email</label>
-                    <input type="email" id="adminEmail" required placeholder="admin@rootedgrounds.com" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
-                </div>
-                <div>
-                    <label class="block font-medium text-slate-300 mb-1">Password</label>
-                    <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
-                </div>
-                <div class="flex items-center justify-between text-slate-400 pt-1">
-                    <span></span>
-                    <button type="button" id="forgotBtn" class="hover:text-[#D4AF37] transition-colors">Forgot Password?</button>
-                </div>
-                <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
-                    Sign In to Dashboard
-                </button>
-                <p id="loginError" class="text-red-400 text-center text-xs mt-2 hidden"></p>
+    <div class="flex-1 flex flex-col min-w-0">
+      <div class="hidden lg:flex items-center justify-between px-8 h-16 border-b border-border-subtle">
+        <p id="analytics-range-caption" class="text-sm text-on-surface-muted">Showing today&#39;s performance from Firestore.</p>
+        <input id="global-search" type="search" placeholder="Search orders, phones, items..." class="w-64 rounded-full bg-surface border border-border-subtle px-4 py-1.5 text-sm text-on-surface">
+      </div>
+
+      <main class="flex-1 p-4 lg:p-8 flex flex-col gap-6">
+        <div id="loyalty-gift-alert-banner" class="rounded-lg bg-accent-surface border border-accent p-4 flex items-center justify-between gap-3" hidden>
+          <p id="loyalty-gift-alert-text" class="text-sm text-on-surface font-medium"></p>
+          <button type="button" data-tab-jump="loyalty" class="px-3 py-1.5 rounded-DEFAULT bg-accent text-on-accent text-xs font-label font-semibold shrink-0">View Loyalty</button>
+        </div>
+
+        <!-- ANALYTICS -->
+        <section id="panel-analytics" class="flex flex-col gap-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="font-headline text-2xl text-on-surface">Business Overview</h2>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="time-range-select" class="rounded-DEFAULT bg-surface border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                <option value="today" selected>Today&#39;s Performance</option>
+                <option value="specific_date">Specific Date</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="90d">Last 90 Days</option>
+                <option value="365d">All Orders</option>
+              </select>
+              <input id="specific-date-input" type="date" class="rounded-DEFAULT bg-surface border border-border-subtle px-3 py-2 text-sm text-on-surface" hidden>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <article class="bg-surface border border-border-subtle rounded-lg p-5"><span class="text-xs text-on-surface-muted">Total Revenue</span><p id="metric-revenue" class="font-headline text-2xl text-accent tabular-nums mt-1">₹0</p></article>
+            <article class="bg-surface border border-border-subtle rounded-lg p-5"><span class="text-xs text-on-surface-muted">Total Expenses</span><p id="metric-expenses" class="font-headline text-2xl text-on-surface tabular-nums mt-1">₹0</p><span id="metric-expenses-sub" class="text-xs text-on-surface-muted">0% of rev</span></article>
+            <article class="bg-surface border border-border-subtle rounded-lg p-5"><span class="text-xs text-on-surface-muted">Net Profit</span><p id="metric-profit" class="font-headline text-2xl text-secondary tabular-nums mt-1">₹0</p><span id="metric-profit-sub" class="text-xs text-secondary">Margin 0%</span></article>
+            <article class="bg-surface border border-border-subtle rounded-lg p-5"><span class="text-xs text-on-surface-muted">Orders Placed</span><p id="metric-orders" class="font-headline text-2xl text-on-surface tabular-nums mt-1">0</p><span id="metric-orders-sub" class="text-xs text-on-surface-muted">0 Done · 0 Prep</span></article>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-surface border border-border-subtle rounded-lg p-5 overflow-x-auto">
+              <h3 class="font-headline text-lg text-on-surface mb-3">Filtered Period Orders</h3>
+              <table class="w-full text-left text-sm min-w-[520px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Date / Time</th><th class="py-2">Customer</th><th class="py-2">Type &amp; Table</th><th class="py-2 text-right">Amount</th><th class="py-2 text-right">Status</th></tr></thead><tbody id="kitchen-feed-tbody" class="divide-y divide-border-subtle"></tbody></table>
+            </div>
+            <div class="lg:col-span-5 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
+              <h3 class="font-headline text-lg text-on-surface">Expense Breakdown</h3>
+              <div id="expense-breakdown-bars" class="flex flex-col gap-3"></div>
+              <div class="pt-3 border-t border-border-subtle flex justify-between text-sm"><span class="text-on-surface-muted">Total Outflow</span><span id="expense-outflow-total" class="font-semibold text-accent tabular-nums">₹0</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section id="panel-orders" class="flex flex-col gap-4" hidden>
+          <div class="bg-surface border border-border-subtle rounded-lg p-5 flex items-center justify-between gap-4">
+            <h2 class="font-headline text-2xl text-on-surface">Live Orders Manager</h2>
+            <button id="bulk-delete-btn" type="button" disabled class="px-4 py-2 rounded-DEFAULT bg-error-container text-on-error-container border border-error text-xs font-label disabled:opacity-40"><span id="bulk-delete-label">Delete Selected (0)</span></button>
+          </div>
+          <div class="bg-surface border border-border-subtle rounded-lg overflow-x-auto">
+            <table class="w-full text-left text-sm min-w-[920px]"><thead class="bg-surface-subtle border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="p-3 w-10"><input id="select-all-orders" type="checkbox"></th><th class="p-3">Date &amp; Time</th><th class="p-3">Order Type</th><th class="p-3">Customer &amp; Phone</th><th class="p-3">Table / Address</th><th class="p-3">GPS</th><th class="p-3">Items</th><th class="p-3 text-right">Total</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr></thead><tbody id="orders-manager-tbody" class="divide-y divide-border-subtle"></tbody></table>
+          </div>
+        </section>
+
+        <!-- MENU & OFFERS -->
+        <section id="panel-menu" class="flex flex-col gap-6" hidden>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form id="add-menu-item-form" class="lg:col-span-5 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
+              <h2 class="font-headline text-lg text-on-surface">Add New Menu Item</h2>
+              <input id="new-item-name" type="text" required placeholder="Item Name *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+              <select id="new-item-category" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface"><option value="drinks">Drinks &amp; Shakes</option><option value="snacks">Snacks &amp; Fast Food</option></select>
+              <input id="new-item-price" type="number" min="1" required placeholder="Price (₹) *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+              <textarea id="new-item-desc" rows="2" required placeholder="Description *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface"></textarea>
+              <button type="submit" class="py-2.5 rounded-DEFAULT bg-primary text-on-primary text-sm font-label font-semibold">Add Item to Menu</button>
             </form>
 
-            <!-- Forgot Password Form -->
-            <form id="forgotForm" class="space-y-4 text-xs hidden">
-                <p class="text-slate-300 text-center mb-2">Enter your registered admin email to receive a password reset link.</p>
-                <div>
-                    <label class="block font-medium text-slate-300 mb-1">Admin Email</label>
-                    <input type="email" id="resetEmail" required placeholder="admin@rootedgrounds.com" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
+            <div class="lg:col-span-7 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-4">
+              <h2 class="font-headline text-lg text-on-surface">Checkout Offers Manager</h2>
+              <form id="add-offer-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <select id="offer-type" class="sm:col-span-1 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <option value="discount">Standard Discount (₹ / %)</option>
+                  <option value="bogo">Buy X Get Y Free</option>
+                  <option value="bundle">Bundle / Combo Deal</option>
+                  <option value="special">Limited-Time Special Item</option>
+                </select>
+                <input id="offer-title" type="text" required placeholder="Offer Name *" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                <div id="offer-discount-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input id="offer-min-purchase" type="number" min="0" placeholder="Min Purchase (₹)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                  <input id="offer-discount-amt" type="number" min="0" placeholder="Flat Discount (₹)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                  <input id="offer-discount-pct" type="number" min="0" max="90" placeholder="Or Discount (%)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
                 </div>
-                <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
-                    Send Password Reset Link
-                </button>
-                <div class="text-center pt-2">
-                    <button type="button" id="backBtn" class="text-slate-400 hover:text-white transition-colors">← Back to Sign In</button>
+                <div id="offer-bogo-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5" hidden>
+                  <input id="offer-buy-item" type="text" placeholder="Buy Item X (e.g. Veg Burger)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <input id="offer-free-item" type="text" placeholder="Get Item Y Free (e.g. Lemon Iced Tea)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
                 </div>
-                <p id="resetMessage" class="text-center text-xs mt-2 hidden"></p>
+                <div id="offer-bundle-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5" hidden>
+                  <input id="offer-bundle-items" type="text" placeholder="Items in Bundle (comma-separated)" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <input id="offer-bundle-price" type="number" min="1" placeholder="Bundle Price (₹)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                </div>
+                <div id="offer-special-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5" hidden>
+                  <input id="offer-special-desc" type="text" placeholder="Short description of special item" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <input id="offer-special-price" type="number" min="1" placeholder="Special Price (₹)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                </div>
+                <select id="offer-audience" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <option value="all">Valid for All Customers</option>
+                  <option value="specific">Specific Customer (Phone)</option>
+                </select>
+                <input id="offer-target-phone" type="tel" placeholder="Target Phone (10 digits)" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                <label class="flex items-center gap-2 text-xs text-on-surface-muted px-1">
+                  <input id="offer-bundleable" type="checkbox" checked class="rounded-sm bg-surface-subtle border-border-subtle text-primary">
+                  <span>Can bundle with other offers</span>
+                </label>
+                <label class="sm:col-span-2 flex items-center gap-2 text-xs text-accent px-1">
+                  <input id="offer-show-special" type="checkbox" checked class="rounded-sm bg-surface-subtle border-border-subtle text-accent">
+                  <span>Feature in Today&#39;s Special on menu</span>
+                </label>
+                <button type="submit" class="sm:col-span-3 py-2 rounded-DEFAULT bg-accent text-on-accent text-xs font-label font-semibold">Publish Offer</button>
+              </form>
+              <div id="active-offers-list" class="flex flex-col gap-2 pt-2 border-t border-border-subtle"></div>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-headline text-lg text-on-surface">Menu Items (Firestore Database)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="admin-menu-search" type="search" placeholder="Search menu items..." class="rounded-full bg-surface-subtle border border-border-subtle px-4 py-1.5 text-xs text-on-surface">
+                <button id="seed-menu-btn" type="button" class="px-3.5 py-1.5 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning text-xs font-label font-semibold">Seed Default Menu to DB</button>
+                <button id="split-variants-btn" type="button" class="px-3.5 py-1.5 rounded-DEFAULT bg-surface-elevated border border-accent text-accent hover:bg-surface text-xs font-label font-semibold">Split Multi-Variant Items</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-[520px]">
+              <table class="w-full text-left text-sm min-w-[820px]">
+                <thead class="bg-surface-subtle border-b border-border-subtle text-on-surface-muted text-xs sticky top-0">
+                  <tr>
+                    <th class="p-3">Name</th>
+                    <th class="p-3">Category</th>
+                    <th class="p-3">Description</th>
+                    <th class="p-3">Status</th>
+                    <th class="p-3 text-right">Price &amp; Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="menu-availability-tbody" class="divide-y divide-border-subtle"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- STORE CONTROLS -->
+        <section id="panel-settings" class="flex flex-col gap-6" hidden>
+          <form id="store-settings-form" class="max-w-2xl bg-surface border border-border-subtle rounded-lg p-6 flex flex-col gap-5">
+            <div>
+              <h2 class="font-headline text-xl text-on-surface">Store, Menu &amp; Delivery Controls</h2>
+              <p class="text-xs text-on-surface-muted mt-1">Toggles save directly to Firestore (<code>settings/store</code>) and sync live to <code>menu.html</code>.</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 p-4 rounded-DEFAULT bg-surface-subtle border border-border-subtle">
+              <div>
+                <p class="text-sm font-medium text-on-surface">Menu Open / Closed</p>
+                <p id="menu-toggle-label" class="text-xs text-on-surface-muted">Currently Open</p>
+              </div>
+              <button id="toggle-menu-status-btn" type="button" role="switch" aria-checked="true" class="relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border border-secondary bg-primary transition-colors duration-150">
+                <span id="toggle-menu-thumb" class="pointer-events-none inline-block h-6 w-6 translate-x-7 transform rounded-full bg-on-primary shadow transition-transform duration-150"></span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1 text-xs text-on-surface-muted">
+                Delivery Fee (₹)
+                <input id="set-delivery-fee" type="number" min="0" value="30" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1 text-xs text-on-surface-muted">
+                Free Delivery Min Order (₹)
+                <input id="set-free-delivery-min" type="number" min="0" value="120" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-6 pt-1 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input id="set-delivery-enabled" type="checkbox" checked class="rounded-sm bg-surface-subtle border-border-subtle text-primary"><span>Enable Deliveries</span></label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="set-takeaway-enabled" type="checkbox" checked class="rounded-sm bg-surface-subtle border-border-subtle text-primary"><span>Enable Takeaway</span></label>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary text-sm font-label font-semibold">Save Store Settings</button>
+              <span id="settings-status-msg" class="text-xs text-secondary" hidden>Saved!</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- INVENTORY & EXPENSES -->
+        <section id="panel-inventory" class="flex flex-col gap-6" hidden>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form id="inventory-form" class="lg:col-span-4 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
+              <h2 class="font-headline text-lg text-on-surface">Inventory Management</h2>
+              <input id="inv-name" type="text" required placeholder="Stock Item Name *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="inv-qty" type="number" min="0" required placeholder="Qty *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+                <input id="inv-unit" type="text" placeholder="Unit" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+              </div>
+              <button type="submit" class="py-2 rounded-DEFAULT bg-primary text-on-primary text-sm font-label font-semibold">Save Stock Item</button>
             </form>
-        </div>
+            <div class="lg:col-span-8 bg-surface border border-border-subtle rounded-lg p-5 overflow-x-auto">
+              <h3 class="font-headline text-lg text-on-surface mb-3">Current Stock Levels</h3>
+              <table class="w-full text-left text-sm min-w-[460px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Item</th><th class="py-2">Stock</th><th class="py-2 text-right">Adjust</th></tr></thead><tbody id="inventory-tbody" class="divide-y divide-border-subtle"></tbody></table>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form id="expense-form" class="lg:col-span-4 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
+              <h3 class="font-headline text-lg text-on-surface">Log New Expense</h3>
+              <select id="exp-category" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface"><option>Inventory &amp; Raw Materials</option><option>Utilities &amp; Bills</option><option>Maintenance</option><option>Staff &amp; Salaries</option><option>Marketing</option><option>Miscellaneous</option></select>
+              <input id="exp-desc" type="text" required placeholder="Description *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+              <input id="exp-amount" type="number" min="1" required placeholder="Amount (₹) *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+              <button type="submit" class="py-2 rounded-DEFAULT bg-primary text-on-primary text-sm font-label font-semibold">Record Expense</button>
+            </form>
+            <div class="lg:col-span-8 bg-surface border border-border-subtle rounded-lg p-5 overflow-x-auto">
+              <div class="flex justify-between mb-3"><h3 class="font-headline text-lg text-on-surface">Expense Ledger</h3><span id="ledger-running-total" class="text-accent font-semibold tabular-nums">₹0</span></div>
+              <table class="w-full text-left text-sm min-w-[460px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Date</th><th class="py-2">Category</th><th class="py-2">Description</th><th class="py-2 text-right">Amount</th><th class="py-2 text-right">Delete</th></tr></thead><tbody id="expense-ledger-tbody" class="divide-y divide-border-subtle"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOYALTY & ALERTS -->
+        <section id="panel-loyalty" class="grid grid-cols-1 lg:grid-cols-12 gap-6" hidden>
+          <div class="lg:col-span-5 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-lg text-on-surface">Send Offers &amp; Deals</h2>
+              <button id="select-all-notifiable-btn" type="button" class="px-3 py-1 rounded-DEFAULT bg-surface-elevated border border-border-subtle text-xs text-accent">Select All Opted-In</button>
+            </div>
+            <p id="notif-selected-summary" class="text-xs text-secondary">0 customer(s) selected</p>
+            <textarea id="notif-message-input" rows="3" placeholder="Write offer or deal message..." class="rounded-DEFAULT bg-surface-subtle border border-border-subtle p-3 text-sm text-on-surface"></textarea>
+            <div class="flex gap-2">
+              <button id="send-notif-btn" type="button" class="flex-1 py-2 rounded-DEFAULT bg-primary text-on-primary text-xs font-label font-semibold">Save Campaign</button>
+              <button id="whatsapp-notif-btn" type="button" class="px-4 py-2 rounded-DEFAULT bg-accent text-on-accent text-xs font-label font-semibold">WhatsApp</button>
+            </div>
+            <p id="notif-status-msg" class="text-xs text-secondary" hidden></p>
+          </div>
+          <div class="lg:col-span-7 bg-surface border border-border-subtle rounded-lg p-5 overflow-x-auto">
+            <h3 class="font-headline text-lg text-on-surface mb-3">Loyalty Tracker (Dine-In &amp; Takeaway Only · ₹100+ · 8 Visits = Gift)</h3>
+            <table class="w-full text-left text-sm min-w-[540px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Notify</th><th class="py-2">Customer</th><th class="py-2">Phone</th><th class="py-2">Visits</th><th class="py-2">Gift</th></tr></thead><tbody id="loyalty-customers-tbody" class="divide-y divide-border-subtle"></tbody></table>
+          </div>
+        </section>
+      </main>
     </div>
+  </div>
 
-    <!-- MAIN ADMIN DASHBOARD -->
-    <div id="adminDashboard" class="hidden flex-grow flex flex-col">
-        <!-- Header -->
-        <header class="bg-[#08140E]/95 border-b border-[#1B3B2B] px-4 sm:px-8 h-16 flex items-center justify-between sticky top-0 z-40 shadow-xl">
-            <div class="flex items-center space-x-2.5">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[#D4AF37] bg-[#11251B] flex items-center justify-center flex-shrink-0">
-                    <img src="logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'">
-                </div>
-                <div>
-                    <span class="font-serif text-xs sm:text-lg font-bold text-white tracking-wide block">Rooted Grounds</span>
-                    <span class="text-[7px] sm:text-[10px] uppercase tracking-wider text-cafe-gold font-medium">Command Center</span>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-2">
-                <span class="hidden md:flex text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-full items-center">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span> Live Sync
-                </span>
-                <button id="logoutBtn" class="bg-red-500/10 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-red-500/20 transition-all">
-                    Sign Out
-                </button>
-            </div>
-        </header>
-
-        <!-- Navigation Tabs Bar -->
-        <div class="bg-[#11251B] border-b border-[#1B3B2B] px-3 sm:px-8 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold overflow-x-auto scrollbar-none">
-            <button onclick="switchTab('analytics')" id="navAnalyticsBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Analytics</span>
-            </button>
-            <button onclick="switchTab('orders')" id="navOrdersBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-receipt"></i>
-                <span>Orders</span>
-            </button>
-            <button onclick="switchTab('expenses')" id="navExpensesBtn" class="flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap">
-                <i class="fa-solid fa-wallet"></i>
-                <span>Expenses</span>
-            </button>
-        </div>
-
-
-        <!-- TAB 1: OVERVIEW & ANALYTICS -->
-        <main id="analyticsTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow">
-            <!-- Time Range & Header -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#11251B] border border-[#1B3B2B] p-6 rounded-2xl shadow-xl">
-                <div>
-                    <h2 class="font-serif text-2xl font-bold text-white mb-1">Business Overview</h2>
-                    <p class="text-xs text-slate-400">Monitor revenue performance, expense outflows, and order volume.</p>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <label class="text-xs font-semibold text-slate-300">Time Range:</label>
-                    <select id="salesTimeRange" onchange="updateSalesMetrics()" class="bg-[#08140E] border border-[#1B3B2B] rounded-xl px-3 py-2 text-xs text-cafe-gold font-bold focus:outline-none focus:border-[#52B788]">
-                        <option value="today">Today's Performance</option>
-                        <option value="7">Last 7 Days (1 Week)</option>
-                        <option value="30">Last 30 Days (1 Month)</option>
-                        <option value="90">Last 90 Days (3 Months)</option>
-                        <option value="365" selected>Last 365 Days (1 Year)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- 4 Summary Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                    <div>
-                        <span id="salesRangeLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Revenue</span>
-                        <span id="totalSalesAmount" class="text-2xl font-bold text-cafe-gold">₹0</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
-                        <span class="text-[11px] text-emerald-400 font-medium">Active sales volume</span>
-                        <div class="w-8 h-8 rounded-lg bg-cafe-gold/10 border border-cafe-gold/30 flex items-center justify-center text-cafe-gold text-xs">
-                            <i class="fa-solid fa-indian-rupee-sign"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                    <div>
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Expenses</span>
-                        <span id="totalExpenseSummary" class="text-2xl font-bold text-red-400">₹0</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
-                        <span class="text-[11px] text-slate-400">Inventory & bills</span>
-                        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-xs">
-                            <i class="fa-solid fa-receipt"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                    <div>
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Net Operating Profit</span>
-                        <span id="netProfitAmount" class="text-2xl font-bold text-emerald-400">₹0</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
-                        <span class="text-[11px] text-emerald-400 font-medium">Revenue minus expenses</span>
-                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xs">
-                            <i class="fa-solid fa-chart-line"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-                    <div>
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Total Orders Placed</span>
-                        <span id="totalOrdersCount" class="text-2xl font-bold text-white">0</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-4 mt-4 border-t border-[#1B3B2B]">
-                        <span id="orderStatusBreakdown" class="text-[11px] text-slate-400">0 completed, 0 pending</span>
-                        <div class="w-8 h-8 rounded-lg bg-cafe-green/20 border border-cafe-green/40 flex items-center justify-center text-cafe-lightgreen text-xs">
-                            <i class="fa-solid fa-bag-shopping"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Lower Grid: Live Kitchen Feed & Expense Breakdown -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div class="lg:col-span-8 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
-                        <h3 class="font-serif text-lg font-bold text-white">Live Kitchen Feed</h3>
-                        <button onclick="switchTab('orders')" class="text-xs text-cafe-gold hover:underline font-medium">View All Orders →</button>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm text-slate-300">
-                            <thead class="text-slate-400 uppercase text-[10px] bg-[#08140E]">
-                                <tr>
-                                    <th class="p-3 rounded-l-lg">Time</th>
-                                    <th class="p-3">Customer</th>
-                                    <th class="p-3">Table</th>
-                                    <th class="p-3">Amount</th>
-                                    <th class="p-3 rounded-r-lg">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="overviewOrdersTable" class="divide-y divide-[#1B3B2B]/40 text-xs">
-                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Loading recent orders...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-4 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
-                        <h3 class="font-serif text-lg font-bold text-white">Expense Breakdown</h3>
-                        <button onclick="switchTab('expenses')" class="text-xs text-cafe-gold hover:underline font-medium">Details →</button>
-                    </div>
-                    <div id="expenseBreakdownList" class="space-y-3.5 text-xs">
-                        <div class="text-center py-8 text-slate-500">Loading expense categories...</div>
-                    </div>
-                    <div class="pt-3 border-t border-[#1B3B2B] flex justify-between items-center text-xs">
-                        <span class="text-slate-400">Total Outflow (MTD)</span>
-                        <span id="overviewTotalExpense" class="font-bold text-cafe-gold text-sm">₹0</span>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- TAB 2: LIVE ORDERS MANAGER -->
-        <main id="ordersTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow hidden">
-            <div class="flex items-center justify-between flex-wrap gap-4 bg-[#11251B] border border-[#1B3B2B] p-6 rounded-2xl shadow-xl">
-                <div>
-                    <h2 class="font-serif text-2xl font-bold text-white mb-1">Live Orders Manager</h2>
-                    <p class="text-xs text-slate-400">Manage incoming dine-in orders received via WhatsApp integration.</p>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <button onclick="deleteSelectedOrders()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span>Delete Selected (<span id="selectedCount">0</span>)</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-300">
-                    <thead class="bg-[#08140E] text-slate-400 uppercase text-xs">
-                        <tr>
-                            <th class="p-3.5 rounded-l-lg w-10">
-                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="accent-cafe-green w-4 h-4 cursor-pointer">
-                            </th>
-                            <th class="p-3.5">Time</th>
-                            <th class="p-3.5">Customer Name</th>
-                            <th class="p-3.5">Table No.</th>
-                            <th class="p-3.5">Items Ordered</th>
-                            <th class="p-3.5">Total (₹)</th>
-                            <th class="p-3.5">Status</th>
-                            <th class="p-3.5 rounded-r-lg text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="liveOrdersTable" class="divide-y divide-[#1B3B2B]/40">
-                        <tr><td colspan="8" class="p-6 text-center text-slate-500">Loading orders...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
-
-        <!-- TAB 3: EXPENSE & FINANCE LOG -->
-        <main id="expensesTab" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-grow hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Log New Expense Form -->
-                <div class="lg:col-span-5 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
-                    <h3 class="font-serif text-lg font-bold text-white mb-2"><i class="fa-solid fa-plus-circle text-cafe-gold mr-2"></i> Log New Expense</h3>
-                    <form id="expenseForm" class="space-y-4 text-xs">
-                        <div>
-                            <label class="block font-medium text-slate-300 mb-1">Expense Category *</label>
-                            <select id="expCategory" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
-                                <option value="Inventory & Raw Materials">Inventory (Ingredients/Raw Material)</option>
-                                <option value="Utilities & Bills">Utilities (Electricity/Water)</option>
-                                <option value="Maintenance">Maintenance & Repairs</option>
-                                <option value="Staff & Salaries">Staff & Salaries</option>
-                                <option value="Marketing">Marketing & Ads</option>
-                                <option value="Miscellaneous">Miscellaneous</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-medium text-slate-300 mb-1">Description / Item *</label>
-                            <input type="text" id="expTitle" required placeholder="e.g. Fresh Chicken & Eggs" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
-                        </div>
-                        <div>
-                            <label class="block font-medium text-slate-300 mb-1">Amount (₹) *</label>
-                            <input type="number" id="expAmount" required min="1" placeholder="e.g. 4500" class="w-full bg-[#08140E] border border-[#1B3B2B] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-[#52B788]">
-                        </div>
-                        <button type="submit" class="w-full bg-[#2D6A4F] hover:bg-[#52B788] text-white font-semibold py-3 rounded-xl transition-all shadow-md">
-                            Record Expense
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Expense Ledger Table -->
-                <div class="lg:col-span-7 bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-[#1B3B2B]">
-                        <h3 class="font-serif text-lg font-bold text-white">Expense Ledger</h3>
-                        <span id="expenseLedgerTotal" class="text-xs font-bold text-cafe-gold">Total: ₹0</span>
-                    </div>
-                    <div class="overflow-x-auto max-h-[500px]">
-                        <table class="w-full text-left text-sm text-slate-300">
-                            <thead class="bg-[#08140E] text-slate-400 uppercase text-[10px] sticky top-0">
-                                <tr>
-                                    <th class="p-3 rounded-l-lg">Date</th>
-                                    <th class="p-3">Category</th>
-                                    <th class="p-3">Description</th>
-                                    <th class="p-3">Amount (₹)</th>
-                                    <th class="p-3 rounded-r-lg text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="expensesTable" class="divide-y divide-[#1B3B2B]/40 text-xs">
-                                <tr><td colspan="5" class="p-6 text-center text-slate-500">Loading expenses...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </main>
+  <div id="order-modal-backdrop" class="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4" hidden>
+    <div class="w-full max-w-lg bg-surface border border-border-subtle rounded-lg p-6 flex flex-col gap-4">
+      <div class="flex justify-between border-b border-border-subtle pb-2"><h3 class="font-headline text-xl text-on-surface">Full Order Details</h3><button id="modal-close-btn" type="button" class="text-on-surface-muted hover:text-on-surface">✕</button></div>
+      <div id="order-modal-body" class="text-sm flex flex-col gap-2"></div>
     </div>
+  </div>
 
-    <!-- FULL ORDER VIEW MODAL -->
-    <div id="orderModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-[#11251B] border border-[#1B3B2B] rounded-2xl p-6 max-w-lg w-full shadow-2xl relative space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1B3B2B] pb-3">
-                <h3 class="font-serif text-xl font-bold text-white"><i class="fa-solid fa-receipt text-cafe-gold mr-2"></i> Full Order Details</h3>
-                <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div id="modalOrderContent" class="space-y-3 text-sm text-slate-300 max-h-[60vh] overflow-y-auto pr-2">
-                <!-- Populated dynamically -->
-            </div>
-            <div class="pt-3 border-t border-[#1B3B2B] flex justify-end">
-                <button onclick="closeOrderModal()" class="bg-[#2D6A4F] hover:bg-[#52B788] text-white px-5 py-2 rounded-xl text-xs font-semibold transition-all">Close</button>
-            </div>
-        </div>
-    </div>
+  <script type="module">
+    import { auth, db, DEFAULT_STORE_SETTINGS, SEED_MENU_ITEMS, escapeHTML, normalizePhone } from './firebase-config.js';
+    import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+    import { collection, addDoc, onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
-    <!-- Firebase SDK & Admin Logic Script -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+    let allOrders = [], allExpenses = [], menuDocsMap = {}, offersList = [], inventoryList = [], customersList = [];
+    let storeSettings = { ...DEFAULT_STORE_SETTINGS };
+    let selectedOrderIds = new Set(), selectedNotifyPhones = new Set(), searchQuery = '', menuSearchQuery = '', unsubs = [];
+    const todayIso = new Date().toISOString().split('T')[0];
+    document.getElementById('specific-date-input').value = todayIso;
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBkWpEAMd3EKCgC6I-Ka7kChvJfiGE7fjQ",
-            authDomain: "rooted-grounds-cafe.firebaseapp.com",
-            projectId: "rooted-grounds-cafe",
-            storageBucket: "rooted-grounds-cafe.firebasestorage.app",
-            messagingSenderId: "485686639638",
-            appId: "1:485686639638:web:0b700316862a2eadd74937"
-        };
+    const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+    const getDocDate = (d) => (d.createdAt && typeof d.createdAt.toDate === 'function') ? d.createdAt.toDate() : new Date();
+    const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    function showSettingsStatus(text, isError = false) {
+      const msg = document.getElementById('settings-status-msg');
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = isError ? 'text-xs text-error' : 'text-xs text-secondary';
+      msg.hidden = false;
+      setTimeout(() => { msg.hidden = true; }, 3500);
+    }
 
-        let allOrdersCache = [];
-        let allExpensesCache = [];
+    function isWithinPeriod(dateObj) {
+      const range = document.getElementById('time-range-select').value;
+      if (range === '365d') return true;
+      const now = new Date();
+      if (range === 'today') return sameDay(dateObj, now);
+      if (range === 'specific_date') {
+        const picked = document.getElementById('specific-date-input').value || todayIso;
+        const [y, m, d] = picked.split('-').map(Number);
+        return sameDay(dateObj, new Date(y, m - 1, d));
+      }
+      const days = { '7d': 7, '30d': 30, '90d': 90 }[range] || 1;
+      return dateObj >= new Date(now.getTime() - days * 86400000);
+    }
 
-        // Tab Switching Logic
-        window.switchTab = function(tab) {
-            const analyticsTab = document.getElementById('analyticsTab');
-            const ordersTab = document.getElementById('ordersTab');
-            const expensesTab = document.getElementById('expensesTab');
-            
-            const btnAnalytics = document.getElementById('navAnalyticsBtn');
-            const btnOrders = document.getElementById('navOrdersBtn');
-            const btnExpenses = document.getElementById('navExpensesBtn');
+    document.getElementById('toggle-forgot-btn').addEventListener('click', () => { document.getElementById('signin-form').hidden = true; document.getElementById('reset-form').hidden = false; });
+    document.getElementById('back-to-signin-btn').addEventListener('click', () => { document.getElementById('reset-form').hidden = true; document.getElementById('signin-form').hidden = false; });
 
-            analyticsTab.classList.add('hidden');
-            ordersTab.classList.add('hidden');
-            expensesTab.classList.add('hidden');
+    document.getElementById('signin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error-box');
+      try {
+        errBox.hidden = true;
+        await signInWithEmailAndPassword(auth, document.getElementById('signin-email').value.trim(), document.getElementById('signin-password').value);
+      } catch (err) {
+        errBox.textContent = (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-password') ? 'Incorrect credentials' : 'Unauthorized';
+        errBox.hidden = false;
+      }
+    });
 
-            btnAnalytics.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
-            btnOrders.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
-            btnExpenses.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-card text-slate-300 hover:bg-cafe-accent transition-all border border-cafe-accent flex items-center justify-center space-x-2 whitespace-nowrap";
+    document.getElementById('reset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await sendPasswordResetEmail(auth, document.getElementById('reset-email').value.trim());
+      document.getElementById('reset-status-box').hidden = false;
+    });
 
-            if (tab === 'analytics') {
-                analyticsTab.classList.remove('hidden');
-                btnAnalytics.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
-            } else if (tab === 'orders') {
-                ordersTab.classList.remove('hidden');
-                btnOrders.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
-            } else if (tab === 'expenses') {
-                expensesTab.classList.remove('hidden');
-                btnExpenses.className = "flex-1 py-2 px-3 rounded-xl bg-cafe-green text-white transition-all shadow flex items-center justify-center space-x-2 whitespace-nowrap";
-            }
-        };
+    document.querySelectorAll('[data-action="signout"]').forEach(b => b.addEventListener('click', () => signOut(auth)));
 
-        // Login & Auth State
-        document.getElementById('forgotBtn').addEventListener('click', () => {
-            document.getElementById('loginForm').classList.add('hidden');
-            document.getElementById('forgotForm').classList.remove('hidden');
-            document.getElementById('formTitle').innerText = "Reset Password";
-        });
+    function clearSubs() { unsubs.forEach(f => { try { f(); } catch (_) {} }); unsubs = []; }
+    function startSubs() {
+      clearSubs();
+      unsubs.push(onSnapshot(doc(db, 'settings', 'store'), (snap) => {
+        if (snap.exists()) storeSettings = { ...DEFAULT_STORE_SETTINGS, ...(snap.data() || {}) };
+        renderSettingsForm();
+      }, (err) => console.error('settings/store listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'orders'), (snap) => {
+        allOrders = snap.docs.map(d => {
+          const data = d.data() || {};
+          const dateObj = getDocDate(data);
+          return {
+            id: d.id,
+            dateStr: data.createdAt?.toDate ? dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'Today',
+            time: data.createdAt?.toDate ? dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now',
+            timestamp: dateObj.getTime(), dateObj,
+            customer: data.customerName || 'Guest', phone: data.customerPhone || '-',
+            table: data.tableNumber || '-', orderType: data.orderType || 'Dine-In',
+            gpsLocation: data.gpsLocation || null, itemsRaw: data.items || '',
+            total: Number(data.totalAmount) || 0, status: data.status || 'Preparing'
+          };
+        }).sort((a, b) => b.timestamp - a.timestamp);
+        renderAll();
+      }, (err) => console.error('orders listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'expenses'), (snap) => {
+        allExpenses = snap.docs.map(d => {
+          const data = d.data() || {};
+          const dateObj = getDocDate(data);
+          return { id: d.id, date: data.createdAt?.toDate ? dateObj.toLocaleDateString('en-IN') : 'Today', timestamp: dateObj.getTime(), dateObj, category: data.category || 'Miscellaneous', desc: data.title || data.desc || 'Expense', amount: Number(data.amount) || 0 };
+        }).sort((a, b) => b.timestamp - a.timestamp);
+        renderAll();
+      }, (err) => console.error('expenses listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'menuItems'), (snap) => {
+        menuDocsMap = {};
+        snap.docs.forEach(d => { menuDocsMap[d.id] = { id: d.id, ...(d.data() || {}) }; });
+        renderMenuManager();
+      }, (err) => console.error('menuItems listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'offers'), (snap) => {
+        offersList = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+        renderOffersList();
+      }, (err) => console.error('offers listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'inventory'), (snap) => {
+        inventoryList = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+        renderInventory();
+      }, (err) => console.error('inventory listener error:', err)));
+      unsubs.push(onSnapshot(collection(db, 'customers'), (snap) => {
+        customersList = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => Number(b.visits || 0) - Number(a.visits || 0));
+        renderLoyalty();
+      }, (err) => console.error('customers listener error:', err)));
+    }
 
-        document.getElementById('backBtn').addEventListener('click', () => {
-            document.getElementById('forgotForm').classList.add('hidden');
-            document.getElementById('loginForm').classList.remove('hidden');
-            document.getElementById('formTitle').innerText = "Admin Sign In";
-        });
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('auth-view').hidden = true;
+        document.getElementById('dashboard-view').hidden = false;
+        document.getElementById('admin-session-email').textContent = user.email || 'Admin';
+        startSubs();
+      } else {
+        clearSubs();
+        document.getElementById('dashboard-view').hidden = true;
+        document.getElementById('auth-view').hidden = false;
+      }
+    });
 
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('adminEmail').value.trim();
-            const pass = document.getElementById('adminPassword').value;
-            const errEl = document.getElementById('loginError');
+    const adminDrawerBackdrop = document.getElementById('admin-mobile-nav-backdrop');
+    const adminDrawerOpenBtn = document.getElementById('admin-mobile-nav-open');
+    const adminDrawerCloseBtn = document.getElementById('admin-mobile-nav-close');
+    function setAdminDrawer(open) {
+      if (!adminDrawerBackdrop || !adminDrawerOpenBtn) return;
+      adminDrawerBackdrop.hidden = !open;
+      adminDrawerOpenBtn.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('overflow-hidden', open);
+    }
+    adminDrawerOpenBtn?.addEventListener('click', () => setAdminDrawer(true));
+    adminDrawerCloseBtn?.addEventListener('click', () => setAdminDrawer(false));
+    adminDrawerBackdrop?.addEventListener('click', (e) => { if (e.target === adminDrawerBackdrop) setAdminDrawer(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && adminDrawerBackdrop && !adminDrawerBackdrop.hidden) setAdminDrawer(false); });
 
-            try {
-                await signInWithEmailAndPassword(auth, email, pass);
-                errEl.classList.add('hidden');
-            } catch (error) {
-                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email' || error.code === 'auth/invalid-credential') {
-                    errEl.innerText = "Unauthorized";
-                } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-password') {
-                    errEl.innerText = "Incorrect credentials";
-                } else {
-                    errEl.innerText = "Incorrect credentials / Unauthorized";
-                }
-                errEl.classList.remove('hidden');
-            }
-        });
+    function switchTab(name) {
+      ['analytics', 'orders', 'menu', 'settings', 'inventory', 'loyalty'].forEach(t => { document.getElementById(`panel-${t}`).hidden = t !== name; });
+      document.querySelectorAll('.admin-tab').forEach(b => { b.className = b.dataset.tab === name ? 'admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-label' : 'admin-tab w-full flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-muted hover:bg-surface text-sm font-label'; });
+      document.querySelectorAll('.admin-tab-mobile').forEach(b => { b.className = b.dataset.tab === name ? 'admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full bg-primary text-on-primary text-sm font-label' : 'admin-tab-mobile w-full text-left px-4 py-2.5 rounded-full text-on-surface-muted hover:bg-surface-elevated text-sm font-label'; });
+      setAdminDrawer(false);
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-tab-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabJump)));
 
-        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('resetEmail').value.trim();
-            const msgEl = document.getElementById('resetMessage');
+    function renderSettingsForm() {
+      const isOpen = storeSettings.menuStatus !== 'closed';
+      const btn = document.getElementById('toggle-menu-status-btn');
+      const thumb = document.getElementById('toggle-menu-thumb');
+      const label = document.getElementById('menu-toggle-label');
+      if (btn && thumb && label) {
+        btn.setAttribute('aria-checked', String(isOpen));
+        btn.className = isOpen
+          ? 'relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border border-secondary bg-primary transition-colors duration-150'
+          : 'relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border border-border-subtle bg-surface-subtle transition-colors duration-150';
+        thumb.className = isOpen
+          ? 'pointer-events-none inline-block h-6 w-6 translate-x-7 transform rounded-full bg-on-primary shadow transition-transform duration-150'
+          : 'pointer-events-none inline-block h-6 w-6 translate-x-0.5 transform rounded-full bg-on-surface-muted shadow transition-transform duration-150';
+        label.textContent = isOpen ? 'Currently Open' : 'Currently Closed';
+      }
+      document.getElementById('set-delivery-fee').value = storeSettings.deliveryFee ?? 30;
+      document.getElementById('set-free-delivery-min').value = storeSettings.freeDeliveryMinOrder ?? 120;
+      document.getElementById('set-delivery-enabled').checked = storeSettings.deliveryEnabled !== false;
+      document.getElementById('set-takeaway-enabled').checked = storeSettings.takeawayEnabled !== false;
+    }
 
-            try {
-                await sendPasswordResetEmail(auth, email);
-                msgEl.innerText = "Password reset email sent! Check your inbox.";
-                msgEl.className = "text-emerald-400 text-center text-xs mt-2";
-                msgEl.classList.remove('hidden');
-            } catch (error) {
-                msgEl.innerText = error.message;
-                msgEl.className = "text-red-400 text-center text-xs mt-2";
-                msgEl.classList.remove('hidden');
-            }
-        });
+    function renderAnalytics() {
+      const range = document.getElementById('time-range-select').value;
+      document.getElementById('specific-date-input').hidden = range !== 'specific_date';
+      document.getElementById('analytics-range-caption').textContent = range === 'specific_date' ? `Stats for ${document.getElementById('specific-date-input').value}` : `Range: ${range}`;
+      const orders = allOrders.filter(o => isWithinPeriod(o.dateObj));
+      const exps = allExpenses.filter(e => isWithinPeriod(e.dateObj));
+      const rev = orders.reduce((s, o) => s + o.total, 0);
+      const exp = exps.reduce((s, e) => s + e.amount, 0);
+      const profit = rev - exp;
+      document.getElementById('metric-revenue').textContent = formatINR(rev);
+      document.getElementById('metric-expenses').textContent = formatINR(exp);
+      document.getElementById('metric-expenses-sub').textContent = `${rev ? Math.round(exp / rev * 100) : 0}% of rev`;
+      document.getElementById('metric-profit').textContent = formatINR(profit);
+      document.getElementById('metric-profit-sub').textContent = `Margin ${rev ? Math.round(profit / rev * 100) : 0}%`;
+      document.getElementById('metric-orders').textContent = orders.length;
+      document.getElementById('metric-orders-sub').textContent = `${orders.filter(o => o.status === 'Completed').length} Done · ${orders.filter(o => o.status !== 'Completed').length} Prep`;
+      document.getElementById('kitchen-feed-tbody').innerHTML = orders.slice(0, 6).map(o => `<tr><td class="py-2 text-xs tabular-nums">${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</td><td class="py-2">${escapeHTML(o.customer)}</td><td class="py-2 text-xs">${escapeHTML(o.orderType)} · ${escapeHTML(o.table)}</td><td class="py-2 text-right text-accent tabular-nums">${formatINR(o.total)}</td><td class="py-2 text-right">${escapeHTML(o.status)}</td></tr>`).join('') || `<tr><td colspan="5" class="py-4 text-center text-on-surface-muted">No orders</td></tr>`;
+      const byCat = {}; exps.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+      document.getElementById('expense-breakdown-bars').innerHTML = Object.entries(byCat).map(([c, a]) => `<div class="flex justify-between text-sm"><span>${escapeHTML(c)}</span><span class="text-accent tabular-nums">${formatINR(a)}</span></div>`).join('') || `<p class="text-sm text-on-surface-muted">No expenses</p>`;
+      document.getElementById('expense-outflow-total').textContent = formatINR(exp);
+    }
 
-        document.getElementById('logoutBtn').addEventListener('click', async () => {
-            try { await signOut(auth); } catch (e) { console.error(e); }
-        });
+    function getFilteredOrders() {
+      if (!searchQuery) return allOrders;
+      const q = searchQuery.toLowerCase();
+      return allOrders.filter(o => o.customer.toLowerCase().includes(q) || o.phone.toLowerCase().includes(q) || o.table.toLowerCase().includes(q) || o.orderType.toLowerCase().includes(q) || o.itemsRaw.toLowerCase().includes(q));
+    }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('adminDashboard').classList.remove('hidden');
-                loadLiveOrders();
-                loadExpenses();
-            } else {
-                document.getElementById('loginScreen').classList.remove('hidden');
-                document.getElementById('adminDashboard').classList.add('hidden');
-            }
-        });
+    function renderOrdersManager() {
+      const visible = getFilteredOrders();
+      document.getElementById('bulk-delete-btn').disabled = selectedOrderIds.size === 0;
+      document.getElementById('bulk-delete-label').textContent = `Delete Selected (${selectedOrderIds.size})`;
+      document.getElementById('orders-manager-tbody').innerHTML = visible.map(o => `<tr><td class="p-3"><input type="checkbox" data-order-select="${escapeHTML(o.id)}" ${selectedOrderIds.has(o.id) ? 'checked' : ''}></td><td class="p-3 text-xs tabular-nums whitespace-nowrap">${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</td><td class="p-3 text-xs font-semibold text-secondary whitespace-nowrap">${escapeHTML(o.orderType)}</td><td class="p-3">${escapeHTML(o.customer)}<div class="text-xs text-on-surface-muted">${escapeHTML(o.phone)}</div></td><td class="p-3 text-xs">${escapeHTML(o.table)}</td><td class="p-3 text-xs">${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Map Pin</a>` : '-'}</td><td class="p-3 text-xs">${escapeHTML(o.itemsRaw.slice(0, 30))}${o.itemsRaw.length > 30 ? '…' : ''} <button type="button" data-view-order="${escapeHTML(o.id)}" class="text-accent underline">[View Full]</button></td><td class="p-3 text-right text-accent tabular-nums">${formatINR(o.total)}</td><td class="p-3 text-xs">${escapeHTML(o.status)}</td><td class="p-3 text-right whitespace-nowrap"><button type="button" data-toggle-status="${escapeHTML(o.id)}" class="px-2.5 py-1 rounded-sm bg-surface-subtle border border-border-subtle text-xs mr-1">${o.status === 'Preparing' ? 'Mark Complete' : 'Set Preparing'}</button><button type="button" data-delete-order="${escapeHTML(o.id)}" class="text-error text-xs">Del</button></td></tr>`).join('') || `<tr><td colspan="10" class="p-6 text-center text-on-surface-muted">No orders</td></tr>`;
+    }
 
-        // Load Orders
-        function loadLiveOrders() {
-            onSnapshot(collection(db, "orders"), (snapshot) => {
-                allOrdersCache = [];
-                snapshot.forEach((docSnap) => {
-                    allOrdersCache.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                renderEverything();
-            }, (error) => { console.error(error); });
+    function renderMenuManager() {
+      const q = menuSearchQuery.toLowerCase();
+      const items = Object.values(menuDocsMap)
+        .map(c => ({ id: c.id, name: c.name || 'Item', category: c.category || 'snacks', description: c.description || '', price: Number(c.price || c.variants?.[0]?.price || 0), variants: c.variants || [], available: c.available !== false }))
+        .filter(item => !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.description.toLowerCase().includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      document.getElementById('menu-availability-tbody').innerHTML = items.map(item => `
+        <tr>
+          <td class="p-3"><input type="text" data-name-input="${escapeHTML(item.id)}" value="${escapeHTML(item.name)}" class="w-40 rounded-sm bg-surface-subtle border border-border-subtle px-2 py-1 text-xs text-on-surface"></td>
+          <td class="p-3 text-xs text-on-surface-muted">${escapeHTML(item.category)}</td>
+          <td class="p-3"><input type="text" data-desc-input="${escapeHTML(item.id)}" value="${escapeHTML(item.description)}" class="w-56 rounded-sm bg-surface-subtle border border-border-subtle px-2 py-1 text-xs text-on-surface"></td>
+          <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded-full ${item.available ? 'bg-secondary/20 text-secondary' : 'bg-error-container text-on-error-container'}">${item.available ? 'Available' : 'Unavailable'}</span></td>
+          <td class="p-3 text-right whitespace-nowrap">
+            <input type="number" min="1" data-price-input="${escapeHTML(item.id)}" value="${escapeHTML(item.price)}" class="w-20 rounded-sm bg-surface-subtle border border-border-subtle px-2 py-1 text-xs text-accent tabular-nums mr-1">
+            <button type="button" data-save-item="${escapeHTML(item.id)}" class="px-2 py-1 rounded-sm bg-surface-elevated border border-accent text-accent text-xs mr-1">Save</button>
+            <button type="button" data-toggle-avail="${escapeHTML(item.id)}" data-next-avail="${!item.available}" class="px-2 py-1 rounded-sm bg-surface-subtle border border-border-subtle text-xs mr-1">${item.available ? 'Mark Unavailable' : 'Mark Available'}</button>
+            <button type="button" data-delete-custom-item="${escapeHTML(item.id)}" class="text-error text-xs">Delete</button>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="p-6 text-center text-on-surface-muted">No matching menu items.</td></tr>`;
+    }
+
+    function renderOffersList() {
+      document.getElementById('active-offers-list').innerHTML = offersList.map(o => {
+        const type = o.type || 'discount';
+        let detail = '';
+        if (type === 'bogo') detail = `Buy ${o.buyItem || 'X'} → Get ${o.freeItem || 'Y'} FREE`;
+        else if (type === 'bundle') detail = `Combo: ${(o.bundleItems || []).join(' + ')} · ₹${o.bundlePrice || 0}`;
+        else if (type === 'special') detail = `Special: ${o.specialDesc || ''} · ₹${o.specialPrice || 0}`;
+        else detail = `Min ₹${o.minPurchase || 0} · ${Number(o.discountAmount || 0) > 0 ? `₹${o.discountAmount} off` : `${o.discountPercent || 0}% off`}`;
+
+        const meta = [
+          detail,
+          o.audience === 'specific' ? `Phone: ${o.targetPhone || '-'}` : 'All customers',
+          o.showInSpecials !== false && ['bogo', 'bundle', 'special'].includes(type) ? "Today's Special" : '',
+          o.bundleable === false ? 'No Bundle' : 'Bundleable'
+        ].filter(Boolean).join(' · ');
+        return `<div class="p-3 rounded-DEFAULT bg-surface-subtle border border-border-subtle flex justify-between items-center gap-2"><div><p class="text-sm font-medium">${escapeHTML(o.title)}</p><p class="text-xs text-on-surface-muted tabular-nums">${escapeHTML(meta)}</p></div><button type="button" data-remove-offer="${escapeHTML(o.id)}" class="px-3 py-1 rounded-sm bg-error-container text-on-error-container text-xs">Remove Offer</button></div>`;
+      }).join('') || `<p class="text-xs text-on-surface-muted">No active offers.</p>`;
+    }
+
+    function renderInventory() {
+      document.getElementById('inventory-tbody').innerHTML = inventoryList.map(inv => `<tr><td class="py-2">${escapeHTML(inv.name)}</td><td class="py-2 text-accent tabular-nums">${escapeHTML(inv.qty)} ${escapeHTML(inv.unit || '')}</td><td class="py-2 text-right"><button type="button" data-inv-adj="${escapeHTML(inv.id)}" data-delta="-1" class="px-2 py-0.5 bg-surface-subtle border border-border-subtle rounded-sm mr-1">-</button><button type="button" data-inv-adj="${escapeHTML(inv.id)}" data-delta="1" class="px-2 py-0.5 bg-surface-subtle border border-border-subtle rounded-sm mr-2">+</button><button type="button" data-inv-del="${escapeHTML(inv.id)}" class="text-error text-xs">Del</button></td></tr>`).join('') || `<tr><td colspan="3" class="py-4 text-center text-on-surface-muted">No inventory items.</td></tr>`;
+    }
+
+    function renderLoyalty() {
+      const gifts = customersList.filter(c => Number(c.visits || 0) >= 8);
+      const banner = document.getElementById('loyalty-gift-alert-banner');
+      if (gifts.length) { document.getElementById('loyalty-gift-alert-text').textContent = `Loyalty Gift Ready (8+ Visits): ${gifts.map(c => `${c.name || 'Guest'} (${c.phone || c.id})`).join(', ')}`; banner.hidden = false; }
+      else banner.hidden = true;
+      document.getElementById('notif-selected-summary').textContent = `${selectedNotifyPhones.size} customer(s) selected`;
+      document.getElementById('loyalty-customers-tbody').innerHTML = customersList.map(c => {
+        const phone = String(c.phone || c.id || '');
+        const visits = Number(c.visits || 0);
+        return `<tr class="${visits >= 8 ? 'bg-accent-surface/35' : ''}"><td class="py-2"><input type="checkbox" data-notify-select="${escapeHTML(phone)}" ${selectedNotifyPhones.has(phone) ? 'checked' : ''}></td><td class="py-2">${escapeHTML(c.name || 'Guest')}</td><td class="py-2 tabular-nums">${escapeHTML(phone)}</td><td class="py-2 text-accent tabular-nums">${visits} / 8</td><td class="py-2 text-xs">${visits >= 8 ? '<span class="px-2 py-0.5 rounded-full bg-accent text-on-accent">Gift Ready</span>' : (c.agreeOffers !== false ? 'Opted-In' : 'No Alerts')}</td></tr>`;
+      }).join('') || `<tr><td colspan="5" class="py-4 text-center text-on-surface-muted">No customers yet.</td></tr>`;
+    }
+
+    function renderExpenses() {
+      const total = allExpenses.reduce((s, e) => s + e.amount, 0);
+      document.getElementById('ledger-running-total').textContent = formatINR(total);
+      document.getElementById('expense-ledger-tbody').innerHTML = allExpenses.map(e => `<tr><td class="py-2 text-xs">${escapeHTML(e.date)}</td><td class="py-2 text-xs">${escapeHTML(e.category)}</td><td class="py-2">${escapeHTML(e.desc)}</td><td class="py-2 text-right text-accent tabular-nums">${formatINR(e.amount)}</td><td class="py-2 text-right"><button type="button" data-delete-expense="${escapeHTML(e.id)}" class="text-error text-xs">Del</button></td></tr>`).join('') || `<tr><td colspan="5" class="py-4 text-center text-on-surface-muted">No expenses.</td></tr>`;
+    }
+
+    function renderAll() { renderAnalytics(); renderOrdersManager(); renderMenuManager(); renderOffersList(); renderInventory(); renderLoyalty(); renderExpenses(); }
+
+    document.getElementById('time-range-select').addEventListener('change', renderAnalytics);
+    document.getElementById('specific-date-input').addEventListener('change', renderAnalytics);
+    document.getElementById('global-search').addEventListener('input', (e) => { searchQuery = e.target.value.trim(); renderOrdersManager(); });
+    document.getElementById('admin-menu-search').addEventListener('input', (e) => { menuSearchQuery = e.target.value.trim(); renderMenuManager(); });
+    document.getElementById('select-all-orders').addEventListener('change', (e) => { const v = getFilteredOrders(); if (e.target.checked) v.forEach(o => selectedOrderIds.add(o.id)); else v.forEach(o => selectedOrderIds.delete(o.id)); renderOrdersManager(); });
+    document.getElementById('bulk-delete-btn').addEventListener('click', async () => { await Promise.all([...selectedOrderIds].map(id => deleteDoc(doc(db, 'orders', id)))); selectedOrderIds.clear(); });
+
+    document.getElementById('seed-menu-btn').addEventListener('click', async () => {
+      await Promise.all(SEED_MENU_ITEMS.map(item => setDoc(doc(db, 'menuItems', item.id), { name: item.name, category: item.category, description: item.description, price: item.price, variants: item.variants, available: true, updatedAt: serverTimestamp() }, { merge: true })));
+    });
+
+    document.getElementById('split-variants-btn').addEventListener('click', async () => {
+      const multiDocs = Object.values(menuDocsMap).filter(item => Array.isArray(item.variants) && item.variants.length > 1);
+      if (!multiDocs.length) return;
+      const writes = [];
+      for (const item of multiDocs) {
+        for (const v of item.variants) {
+          const slug = String(v.label || 'var').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const newId = `${item.id}_${slug}`;
+          const price = Number(v.price || item.price || 0);
+          writes.push(setDoc(doc(db, 'menuItems', newId), {
+            name: `${item.name} (${v.label})`,
+            category: item.category || 'snacks',
+            description: item.description || '',
+            price,
+            variants: [{ label: 'Standard', price }],
+            available: item.available !== false,
+            updatedAt: serverTimestamp()
+          }, { merge: true }));
         }
+        writes.push(deleteDoc(doc(db, 'menuItems', item.id)));
+      }
+      await Promise.all(writes);
+    });
 
-        // Load Expenses
-        function loadExpenses() {
-            onSnapshot(collection(db, "expenses"), (snapshot) => {
-                allExpensesCache = [];
-                snapshot.forEach((docSnap) => {
-                    allExpensesCache.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                renderEverything();
-            }, (error) => { console.error(error); });
-        }
+    document.getElementById('add-menu-item-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-item-name').value.trim();
+      const category = document.getElementById('new-item-category').value;
+      const price = Number(document.getElementById('new-item-price').value);
+      const description = document.getElementById('new-item-desc').value.trim();
+      if (!name || !price || !description) return;
+      await addDoc(collection(db, 'menuItems'), { name, category, price, description, variants: [{ label: 'Standard', price }], available: true, createdAt: serverTimestamp() });
+      e.target.reset();
+    });
 
-        window.updateSalesMetrics = function() {
-            renderEverything();
-        };
+    const offerTypeEl = document.getElementById('offer-type');
+    const offerAudienceEl = document.getElementById('offer-audience');
+    const offerPhoneEl = document.getElementById('offer-target-phone');
 
-        function renderEverything() {
-            renderAnalyticsAndOverview();
-            renderOrdersTable();
-            renderExpensesTable();
-        }
+    function syncOfferFields() {
+      const t = offerTypeEl.value;
+      document.getElementById('offer-discount-fields').hidden = t !== 'discount';
+      document.getElementById('offer-bogo-fields').hidden = t !== 'bogo';
+      document.getElementById('offer-bundle-fields').hidden = t !== 'bundle';
+      document.getElementById('offer-special-fields').hidden = t !== 'special';
+    }
 
-        function renderAnalyticsAndOverview() {
-            const rangeSelect = document.getElementById('salesTimeRange');
-            const rangeVal = rangeSelect ? rangeSelect.value : 'today';
-            const now = new Date();
-            
-            let filteredOrders = allOrdersCache;
-            let filteredExpenses = allExpensesCache;
-            let rangeLabelText = "Total Revenue";
+    function syncOfferPhoneRequirement() {
+      const isSpecific = offerAudienceEl.value === 'specific';
+      offerPhoneEl.required = isSpecific;
+      offerPhoneEl.placeholder = isSpecific ? 'Target Phone (10 digits) *' : 'Target Phone (10 digits)';
+    }
 
-            if (rangeVal === 'today') {
-                rangeLabelText = "Today's Revenue";
-                filteredOrders = allOrdersCache.filter(order => {
-                    if (!order.createdAt?.toDate) return true;
-                    return order.createdAt.toDate().toDateString() === now.toDateString();
-                });
-                filteredExpenses = allExpensesCache.filter(exp => {
-                    if (!exp.createdAt?.toDate) return true;
-                    return exp.createdAt.toDate().toDateString() === now.toDateString();
-                });
-            } else {
-                const days = parseInt(rangeVal);
-                rangeLabelText = `Last ${days} Days Revenue`;
-                const cutoffTime = new Date();
-                cutoffTime.setDate(now.getDate() - days);
+    offerTypeEl.addEventListener('change', syncOfferFields);
+    offerAudienceEl.addEventListener('change', syncOfferPhoneRequirement);
+    offerPhoneEl.addEventListener('input', () => offerPhoneEl.setCustomValidity(''));
+    syncOfferFields();
+    syncOfferPhoneRequirement();
 
-                filteredOrders = allOrdersCache.filter(order => {
-                    if (!order.createdAt?.toDate) return true;
-                    return order.createdAt.toDate() >= cutoffTime;
-                });
-                filteredExpenses = allExpensesCache.filter(exp => {
-                    if (!exp.createdAt?.toDate) return true;
-                    return exp.createdAt.toDate() >= cutoffTime;
-                });
-            }
+    document.getElementById('add-offer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = offerTypeEl.value;
+      const audience = offerAudienceEl.value;
+      const targetPhone = normalizePhone(offerPhoneEl.value);
 
-            document.getElementById('salesRangeLabel').innerText = rangeLabelText;
+      if (audience === 'specific' && targetPhone.length !== 10) {
+        offerPhoneEl.setCustomValidity('Enter a valid 10-digit phone number for customer-specific offers.');
+        offerPhoneEl.reportValidity();
+        offerPhoneEl.focus();
+        return;
+      }
+      offerPhoneEl.setCustomValidity('');
 
-            let totalSales = 0;
-            let completedCount = 0;
-            let pendingCount = 0;
+      await addDoc(collection(db, 'offers'), {
+        type,
+        title: document.getElementById('offer-title').value.trim(),
+        minPurchase: Number(document.getElementById('offer-min-purchase').value || 0),
+        discountAmount: Number(document.getElementById('offer-discount-amt').value || 0),
+        discountPercent: Number(document.getElementById('offer-discount-pct').value || 0),
+        buyItem: type === 'bogo' ? document.getElementById('offer-buy-item').value.trim() : '',
+        freeItem: type === 'bogo' ? document.getElementById('offer-free-item').value.trim() : '',
+        bundleItems: type === 'bundle'
+          ? document.getElementById('offer-bundle-items').value.split(',').map(s => s.trim()).filter(Boolean)
+          : [],
+        bundlePrice: type === 'bundle' ? Number(document.getElementById('offer-bundle-price').value || 0) : 0,
+        specialDesc: type === 'special' ? document.getElementById('offer-special-desc').value.trim() : '',
+        specialPrice: type === 'special' ? Number(document.getElementById('offer-special-price').value || 0) : 0,
+        showInSpecials: document.getElementById('offer-show-special').checked,
+        audience,
+        targetPhone: audience === 'specific' ? targetPhone : '',
+        bundleable: document.getElementById('offer-bundleable').checked,
+        active: true,
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      syncOfferFields();
+      syncOfferPhoneRequirement();
+    });
 
-            filteredOrders.forEach(order => {
-                const amount = Number(order.totalAmount) || 0;
-                const status = order.status || 'Preparing';
-                totalSales += amount;
-                if (status === 'Completed') completedCount++;
-                else pendingCount++;
-            });
+    document.getElementById('toggle-menu-status-btn').addEventListener('click', async () => {
+      const nextStatus = storeSettings.menuStatus === 'closed' ? 'open' : 'closed';
+      storeSettings = { ...storeSettings, menuStatus: nextStatus };
+      renderSettingsForm();
+      try {
+        await setDoc(doc(db, 'settings', 'store'), { menuStatus: nextStatus, updatedAt: serverTimestamp() }, { merge: true });
+        showSettingsStatus(`Menu set to ${nextStatus.toUpperCase()}.`);
+      } catch (err) {
+        console.error('Failed to toggle menu status:', err);
+        showSettingsStatus(err.message || 'Permission denied saving menu status.', true);
+      }
+    });
 
-            let totalExp = 0;
-            const categoryTotals = {};
-            filteredExpenses.forEach(exp => {
-                const amt = Number(exp.amount) || 0;
-                totalExp += amt;
-                const cat = exp.category || 'Miscellaneous';
-                categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
-            });
+    document.getElementById('store-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        menuStatus: storeSettings.menuStatus || 'open',
+        deliveryFee: Number(document.getElementById('set-delivery-fee').value || 0),
+        freeDeliveryMinOrder: Number(document.getElementById('set-free-delivery-min').value || 0),
+        deliveryEnabled: document.getElementById('set-delivery-enabled').checked,
+        takeawayEnabled: document.getElementById('set-takeaway-enabled').checked,
+        updatedAt: serverTimestamp()
+      };
+      try {
+        await setDoc(doc(db, 'settings', 'store'), payload, { merge: true });
+        storeSettings = { ...storeSettings, ...payload };
+        showSettingsStatus('Saved to Firestore!');
+      } catch (err) {
+        console.error('Failed to save store settings:', err);
+        showSettingsStatus(err.message || 'Permission denied saving settings.', true);
+      }
+    });
 
-            const netProfit = totalSales - totalExp;
+    document.getElementById('inventory-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, 'inventory'), { name: document.getElementById('inv-name').value.trim(), qty: Number(document.getElementById('inv-qty').value || 0), unit: document.getElementById('inv-unit').value.trim() || 'units', updatedAt: serverTimestamp() });
+      e.target.reset();
+    });
 
-            document.getElementById('totalSalesAmount').innerText = `₹${totalSales}`;
-            document.getElementById('totalExpenseSummary').innerText = `₹${totalExp}`;
-            document.getElementById('netProfitAmount').innerText = `₹${netProfit}`;
-            document.getElementById('totalOrdersCount').innerText = filteredOrders.length;
-            document.getElementById('orderStatusBreakdown').innerText = `${completedCount} completed, ${pendingCount} pending`;
-            document.getElementById('overviewTotalExpense').innerText = `₹${totalExp}`;
+    document.getElementById('expense-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, 'expenses'), { category: document.getElementById('exp-category').value, title: document.getElementById('exp-desc').value.trim(), amount: Number(document.getElementById('exp-amount').value), createdAt: serverTimestamp() });
+      e.target.reset();
+    });
 
-            // Render Overview Orders Feed (Top 5)
-            const overviewTable = document.getElementById('overviewOrdersTable');
-            overviewTable.innerHTML = '';
-            if (allOrdersCache.length === 0) {
-                overviewTable.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">No recent orders found.</td></tr>`;
-            } else {
-                allOrdersCache.slice(0, 5).forEach((order) => {
-                    const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now';
-                    const status = order.status || 'Preparing';
-                    overviewTable.innerHTML += `
-                        <tr>
-                            <td class="p-3 text-slate-400">${timeStr}</td>
-                            <td class="p-3 font-semibold text-white">${order.customerName || 'Guest'}</td>
-                            <td class="p-3 text-[#D4AF37]">${order.tableNumber || '-'}</td>
-                            <td class="p-3 font-bold text-white">₹${order.totalAmount || 0}</td>
-                            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${status === 'Completed' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">${status}</span></td>
-                        </tr>
-                    `;
-                });
-            }
+    document.getElementById('select-all-notifiable-btn').addEventListener('click', () => {
+      const opted = customersList.filter(c => c.agreeOffers !== false);
+      const allSel = opted.length && opted.every(c => selectedNotifyPhones.has(String(c.phone || c.id)));
+      if (allSel) opted.forEach(c => selectedNotifyPhones.delete(String(c.phone || c.id)));
+      else opted.forEach(c => selectedNotifyPhones.add(String(c.phone || c.id)));
+      renderLoyalty();
+    });
 
-            // Render Expense Breakdown Progress Bars
-            const breakdownEl = document.getElementById('expenseBreakdownList');
-            breakdownEl.innerHTML = '';
-            if (Object.keys(categoryTotals).length === 0) {
-                breakdownEl.innerHTML = `<div class="text-center py-6 text-slate-500">No expense records found.</div>`;
-            } else {
-                for (const [cat, amt] of Object.entries(categoryTotals)) {
-                    const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
-                    breakdownEl.innerHTML += `
-                        <div class="space-y-1">
-                            <div class="flex justify-between text-slate-300">
-                                <span class="truncate pr-2">${cat}</span>
-                                <span class="font-bold text-white">₹${amt} (${pct}%)</span>
-                            </div>
-                            <div class="w-full bg-[#08140E] h-2 rounded-full overflow-hidden border border-[#1B3B2B]">
-                                <div class="bg-cafe-gold h-full rounded-full" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }
-            }
-        }
+    document.getElementById('send-notif-btn').addEventListener('click', async () => {
+      const msg = document.getElementById('notif-message-input').value.trim();
+      const status = document.getElementById('notif-status-msg');
+      if (!selectedNotifyPhones.size || !msg) { status.textContent = 'Select customers and enter a message.'; status.hidden = false; return; }
+      await addDoc(collection(db, 'notifications'), { recipients: [...selectedNotifyPhones], message: msg, createdAt: serverTimestamp() });
+      status.textContent = `Saved for ${selectedNotifyPhones.size} customer(s).`; status.hidden = false;
+    });
 
-        function renderOrdersTable() {
-            const table = document.getElementById('liveOrdersTable');
-            if (!table) return;
-            table.innerHTML = '';
+    document.getElementById('whatsapp-notif-btn').addEventListener('click', () => {
+      const msg = document.getElementById('notif-message-input').value.trim();
+      if (!selectedNotifyPhones.size || !msg) return;
+      const first = [...selectedNotifyPhones][0];
+      window.open(`https://wa.me/91${first}?text=${encodeURIComponent(`🌿 Rooted Grounds: ${msg}`)}`, '_blank', 'noopener,noreferrer');
+    });
 
-            if (allOrdersCache.length === 0) {
-                table.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-500">No active orders found. Place an order from index.html!</td></tr>`;
-                return;
-            }
+    document.addEventListener('click', async (e) => {
+      const view = e.target.closest('[data-view-order]');
+      if (view) {
+        const o = allOrders.find(x => x.id === view.dataset.viewOrder);
+        if (!o) return;
+        document.getElementById('order-modal-body').innerHTML = `<p><strong>Date &amp; Time:</strong> ${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</p><p><strong>Type:</strong> ${escapeHTML(o.orderType)}</p><p><strong>Customer:</strong> ${escapeHTML(o.customer)} (${escapeHTML(o.phone)})</p><p><strong>Table/Address:</strong> ${escapeHTML(o.table)}</p><p><strong>GPS:</strong> ${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Open Map</a>` : 'None'}</p><p><strong>Items:</strong> ${escapeHTML(o.itemsRaw)}</p><p><strong>Total:</strong> ${formatINR(o.total)}</p>`;
+        document.getElementById('order-modal-backdrop').hidden = false;
+        return;
+      }
+      const st = e.target.closest('[data-toggle-status]');
+      if (st) { const o = allOrders.find(x => x.id === st.dataset.toggleStatus); if (o) await updateDoc(doc(db, 'orders', o.id), { status: o.status === 'Preparing' ? 'Completed' : 'Preparing' }); return; }
+      const delOrd = e.target.closest('[data-delete-order]');
+      if (delOrd) { await deleteDoc(doc(db, 'orders', delOrd.dataset.deleteOrder)); return; }
 
-            allOrdersCache.forEach((order) => {
-                const orderId = order.id;
-                const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now';
-                const status = order.status || 'Preparing';
-                const amount = Number(order.totalAmount) || 0;
-                const itemsText = order.items || '';
-                const truncatedItems = itemsText.length > 35 ? itemsText.substring(0, 35) + '...' : itemsText;
+      const saveItemBtn = e.target.closest('[data-save-item]');
+      if (saveItemBtn) {
+        const id = saveItemBtn.dataset.saveItem;
+        const name = document.querySelector(`[data-name-input="${id}"]`)?.value.trim() || '';
+        const description = document.querySelector(`[data-desc-input="${id}"]`)?.value.trim() || '';
+        const price = Number(document.querySelector(`[data-price-input="${id}"]`)?.value || 0);
+        if (!name || !price) return;
+        const ex = menuDocsMap[id] || {};
+        const variants = Array.isArray(ex.variants) && ex.variants.length ? ex.variants.map((v, i) => i === 0 ? { ...v, price } : v) : [{ label: 'Standard', price }];
+        await setDoc(doc(db, 'menuItems', id), { name, description, price, variants }, { merge: true });
+        return;
+      }
 
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td class="p-3.5 w-10">
-                        <input type="checkbox" class="order-checkbox accent-cafe-green w-4 h-4 cursor-pointer" data-id="${orderId}" onchange="updateSelectedCount()">
-                    </td>
-                    <td class="p-3.5 text-slate-400 text-xs">${timeStr}</td>
-                    <td class="p-3.5 font-semibold text-white">${order.customerName || 'Guest'}</td>
-                    <td class="p-3.5 font-semibold text-[#D4AF37]">${order.tableNumber || '-'}</td>
-                    <td class="p-3.5 text-slate-300 max-w-xs">
-                        <span>${truncatedItems}</span>
-                        ${itemsText.length > 35 ? `<button onclick="openOrderModal('${orderId}')" class="ml-2 text-xs text-cafe-gold underline hover:text-white font-medium">[View Full]</button>` : ''}
-                    </td>
-                    <td class="p-3.5 font-bold text-white">₹${amount}</td>
-                    <td class="p-3.5">
-                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${status === 'Completed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'}">
-                            ${status}
-                        </span>
-                    </td>
-                    <td class="p-3.5 text-right space-x-2">
-                        <button class="action-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${status === 'Preparing' ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-amber-600 hover:bg-amber-500 text-white'} shadow transition-all">
-                            ${status === 'Preparing' ? 'Mark Complete' : 'Set Preparing'}
-                        </button>
-                        <button class="delete-order-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-all" title="Delete Order">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </td>
-                `;
+      const av = e.target.closest('[data-toggle-avail]');
+      if (av) { await setDoc(doc(db, 'menuItems', av.dataset.toggleAvail), { available: av.dataset.nextAvail === 'true' }, { merge: true }); return; }
+      const delItem = e.target.closest('[data-delete-custom-item]');
+      if (delItem) { await deleteDoc(doc(db, 'menuItems', delItem.dataset.deleteCustomItem)); return; }
+      const remOff = e.target.closest('[data-remove-offer]');
+      if (remOff) { await deleteDoc(doc(db, 'offers', remOff.dataset.removeOffer)); return; }
+      const invAdj = e.target.closest('[data-inv-adj]');
+      if (invAdj) { const inv = inventoryList.find(x => x.id === invAdj.dataset.invAdj); if (inv) await updateDoc(doc(db, 'inventory', inv.id), { qty: Math.max(0, Number(inv.qty || 0) + Number(invAdj.dataset.delta || 0)) }); return; }
+      const invDel = e.target.closest('[data-inv-del]');
+      if (invDel) { await deleteDoc(doc(db, 'inventory', invDel.dataset.invDel)); return; }
+      const delExp = e.target.closest('[data-delete-expense]');
+      if (delExp) await deleteDoc(doc(db, 'expenses', delExp.dataset.deleteExpense));
+    });
 
-                row.querySelector('.action-btn').addEventListener('click', async () => {
-                    const newStatus = status === 'Preparing' ? 'Completed' : 'Preparing';
-                    try { await updateDoc(doc(db, "orders", orderId), { status: newStatus }); } catch (e) { console.error(e); }
-                });
-
-                row.querySelector('.delete-order-btn').addEventListener('click', async () => {
-                    if (confirm(`Delete order for ${order.customerName || 'Customer'}?`)) {
-                        try { await deleteDoc(doc(db, "orders", orderId)); } catch (e) { console.error(e); }
-                    }
-                });
-
-                table.appendChild(row);
-            });
-        }
-
-        function renderExpensesTable() {
-            const table = document.getElementById('expensesTable');
-            if (!table) return;
-            table.innerHTML = '';
-            let totalExp = 0;
-
-            if (allExpensesCache.length === 0) {
-                table.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">No expenses recorded yet.</td></tr>`;
-                document.getElementById('expenseLedgerTotal').innerText = 'Total: ₹0';
-                return;
-            }
-
-            allExpensesCache.forEach((exp) => {
-                const expId = exp.id;
-                const amount = Number(exp.amount) || 0;
-                totalExp += amount;
-                const dateStr = exp.createdAt?.toDate ? exp.createdAt.toDate().toLocaleDateString() : 'Today';
-
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td class="p-3 text-slate-400">${dateStr}</td>
-                    <td class="p-3 text-slate-300"><span class="px-2 py-0.5 rounded text-[10px] bg-cafe-accent/60 border border-cafe-accent">${exp.category}</span></td>
-                    <td class="p-3 font-semibold text-white">${exp.title}</td>
-                    <td class="p-3 font-bold text-cafe-gold">₹${amount}</td>
-                    <td class="p-3 text-right">
-                        <button class="del-exp-btn text-red-400 hover:text-red-300 p-1.5 transition-colors hover:bg-red-500/10 rounded" title="Delete Expense">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </td>
-                `;
-
-                row.querySelector('.del-exp-btn').addEventListener('click', async () => {
-                    if (confirm(`Delete expense "${exp.title}"?`)) {
-                        try { await deleteDoc(doc(db, "expenses", expId)); } catch (e) { console.error(e); }
-                    }
-                });
-
-                table.appendChild(row);
-            });
-
-            document.getElementById('expenseLedgerTotal').innerText = `Total: ₹${totalExp}`;
-        }
-
-        // Bulk Delete & Modal Logic
-        window.toggleSelectAll = function(source) {
-            const checkboxes = document.querySelectorAll('.order-checkbox');
-            checkboxes.forEach(cb => cb.checked = source.checked);
-            updateSelectedCount();
-        };
-
-        window.updateSelectedCount = function() {
-            const checked = document.querySelectorAll('.order-checkbox:checked');
-            document.getElementById('selectedCount').innerText = checked.length;
-        };
-
-        window.deleteSelectedOrders = async function() {
-            const checked = document.querySelectorAll('.order-checkbox:checked');
-            if (checked.length === 0) { alert('Please select at least one order to delete.'); return; }
-            if (confirm(`Delete ${checked.length} selected order(s)?`)) {
-                try {
-                    const promises = Array.from(checked).map(cb => deleteDoc(doc(db, "orders", cb.getAttribute('data-id'))));
-                    await Promise.all(promises);
-                    document.getElementById('selectAllCheckbox').checked = false;
-                    updateSelectedCount();
-                } catch (e) { console.error(e); }
-            }
-        };
-
-        window.openOrderModal = function(orderId) {
-            const order = allOrdersCache.find(o => o.id === orderId);
-            if (!order) return;
-            const timeStr = order.createdAt?.toDate ? order.createdAt.toDate().toLocaleString() : 'Just now';
-            document.getElementById('modalOrderContent').innerHTML = `
-                <div class="bg-[#08140E] p-4 rounded-xl border border-[#1B3B2B] space-y-2">
-                    <div class="flex justify-between text-xs text-slate-400">
-                        <span>Time: ${timeStr}</span>
-                        <span class="text-cafe-gold font-bold">Status: ${order.status || 'Preparing'}</span>
-                    </div>
-                    <div class="text-white font-bold text-base">Customer: ${order.customerName || 'Guest'}</div>
-                    <div class="text-[#D4AF37] font-semibold text-xs">Table: ${order.tableNumber || '-'}</div>
-                </div>
-                <div class="space-y-1 pt-2">
-                    <span class="text-xs font-semibold uppercase text-slate-400">Complete Items Breakdown:</span>
-                    <div class="bg-[#08140E] p-3 rounded-xl border border-[#1B3B2B] text-white text-xs whitespace-pre-line leading-relaxed">
-                        ${order.items || 'No items listed'}
-                    </div>
-                </div>
-                <div class="flex justify-between items-center pt-3 border-t border-[#1B3B2B] font-bold text-base">
-                    <span class="text-slate-300">Total Amount:</span>
-                    <span class="text-cafe-gold text-lg">₹${order.totalAmount || 0}</span>
-                </div>
-            `;
-            document.getElementById('orderModal').classList.remove('hidden');
-        };
-
-        window.closeOrderModal = function() {
-            document.getElementById('orderModal').classList.add('hidden');
-        };
-
-        // Add Expense Form
-        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const title = document.getElementById('expTitle').value.trim();
-            const category = document.getElementById('expCategory').value;
-            const amount = parseFloat(document.getElementById('expAmount').value);
-
-            try {
-                await addDoc(collection(db, "expenses"), {
-                    title: title,
-                    category: category,
-                    amount: amount,
-                    createdAt: serverTimestamp()
-                });
-                document.getElementById('expenseForm').reset();
-            } catch (err) { console.error(err); }
-        });
-    </script>
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset.orderSelect) { const id = e.target.dataset.orderSelect; e.target.checked ? selectedOrderIds.add(id) : selectedOrderIds.delete(id); renderOrdersManager(); }
+      if (e.target.dataset.notifySelect) { const p = e.target.dataset.notifySelect; e.target.checked ? selectedNotifyPhones.add(p) : selectedNotifyPhones.delete(p); renderLoyalty(); }
+    });
+    document.getElementById('modal-close-btn').addEventListener('click', () => { document.getElementById('order-modal-backdrop').hidden = true; });
+  </script>
 </body>
 </html>
