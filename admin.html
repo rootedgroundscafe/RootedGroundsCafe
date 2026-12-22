@@ -193,7 +193,12 @@
             <form id="add-menu-item-form" class="lg:col-span-5 bg-surface border border-border-subtle rounded-lg p-5 flex flex-col gap-3">
               <h2 class="font-headline text-lg text-on-surface">Add New Menu Item</h2>
               <input id="new-item-name" type="text" required placeholder="Item Name *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
-              <select id="new-item-category" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface"><option value="drinks">Drinks &amp; Shakes</option><option value="snacks">Snacks &amp; Fast Food</option></select>
+              <select id="new-item-category" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                <option value="drinks">Drinks &amp; Shakes</option>
+                <option value="snacks">Snacks &amp; Fast Food</option>
+                <option value="__new__">+ Add new category...</option>
+              </select>
+              <input id="new-item-category-custom" type="text" placeholder="New category name (e.g., Combos, Desserts)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface" hidden>
               <input id="new-item-price" type="number" min="1" required placeholder="Price (₹) *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
               <textarea id="new-item-desc" rows="2" required placeholder="Description *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface"></textarea>
               <button type="submit" class="py-2.5 rounded-DEFAULT bg-primary text-on-primary text-sm font-label font-semibold">Add Item to Menu</button>
@@ -385,6 +390,60 @@
     let selectedOrderIds = new Set(), selectedNotifyPhones = new Set(), searchQuery = '', menuSearchQuery = '', unsubs = [];
     const todayIso = new Date().toISOString().split('T')[0];
     document.getElementById('specific-date-input').value = todayIso;
+
+    const BASE_CATEGORIES = [
+      { slug: 'drinks', label: 'Drinks & Shakes' },
+      { slug: 'snacks', label: 'Snacks & Fast Food' },
+    ];
+
+    const slugifyCategory = (v = '') =>
+      String(v).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+    const formatCategoryLabel = (slug = '') => {
+      const s = slugifyCategory(slug);
+      return BASE_CATEGORIES.find(c => c.slug === s)?.label ||
+        s.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ') || 'Other';
+    };
+
+    function syncCategoryDropdown(items = []) {
+      const select = document.getElementById('new-item-category');
+      const customInput = document.getElementById('new-item-category-custom');
+      if (!select) return;
+      const prev = select.value;
+      const map = new Map(BASE_CATEGORIES.map(c => [c.slug, c.label]));
+      for (const item of items) {
+        const slug = slugifyCategory(item?.category);
+        if (slug && !map.has(slug)) {
+          map.set(slug, (item.categoryLabel && String(item.categoryLabel).trim()) || formatCategoryLabel(slug));
+        }
+      }
+      select.innerHTML = [
+        ...Array.from(map.entries()).map(([slug, label]) => `<option value="${escapeHTML(slug)}">${escapeHTML(label)}</option>`),
+        `<option value="__new__">+ Add new category...</option>`,
+      ].join('');
+      if (prev && (map.has(prev) || prev === '__new__')) select.value = prev;
+      const isNew = select.value === '__new__';
+      if (customInput) {
+        customInput.hidden = !isNew;
+        customInput.required = isNew;
+      }
+    }
+
+    function getSelectedCategoryForSave() {
+      const select = document.getElementById('new-item-category');
+      const customInput = document.getElementById('new-item-category-custom');
+      if (select?.value === '__new__') {
+        const raw = (customInput?.value || '').trim();
+        const slug = slugifyCategory(raw);
+        if (!slug) {
+          customInput?.focus();
+          throw new Error('Please enter a new category name.');
+        }
+        return { category: slug, categoryLabel: raw };
+      }
+      const slug = slugifyCategory(select?.value || 'drinks');
+      return { category: slug, categoryLabel: formatCategoryLabel(slug) };
+    }
 
     const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
     const getDocDate = (d) => (d.createdAt && typeof d.createdAt.toDate === 'function') ? d.createdAt.toDate() : new Date();
@@ -580,16 +639,28 @@
     }
 
     function renderMenuManager() {
+      const allMenuDocs = Object.values(menuDocsMap);
+      syncCategoryDropdown(allMenuDocs);
+
       const q = menuSearchQuery.toLowerCase();
-      const items = Object.values(menuDocsMap)
-        .map(c => ({ id: c.id, name: c.name || 'Item', category: c.category || 'snacks', description: c.description || '', price: Number(c.price || c.variants?.[0]?.price || 0), variants: c.variants || [], available: c.available !== false }))
-        .filter(item => !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.description.toLowerCase().includes(q))
+      const items = allMenuDocs
+        .map(c => ({
+          id: c.id,
+          name: c.name || 'Item',
+          category: c.category || 'snacks',
+          categoryLabel: (c.categoryLabel && String(c.categoryLabel).trim()) || formatCategoryLabel(c.category || 'snacks'),
+          description: c.description || '',
+          price: Number(c.price || c.variants?.[0]?.price || 0),
+          variants: c.variants || [],
+          available: c.available !== false
+        }))
+        .filter(item => !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.categoryLabel.toLowerCase().includes(q) || item.description.toLowerCase().includes(q))
         .sort((a, b) => a.name.localeCompare(b.name));
 
       document.getElementById('menu-availability-tbody').innerHTML = items.map(item => `
         <tr>
           <td class="p-3"><input type="text" data-name-input="${escapeHTML(item.id)}" value="${escapeHTML(item.name)}" class="w-40 rounded-sm bg-surface-subtle border border-border-subtle px-2 py-1 text-xs text-on-surface"></td>
-          <td class="p-3 text-xs text-on-surface-muted">${escapeHTML(item.category)}</td>
+          <td class="p-3 text-xs text-on-surface-muted">${escapeHTML(item.categoryLabel)}</td>
           <td class="p-3"><input type="text" data-desc-input="${escapeHTML(item.id)}" value="${escapeHTML(item.description)}" class="w-56 rounded-sm bg-surface-subtle border border-border-subtle px-2 py-1 text-xs text-on-surface"></td>
           <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded-full ${item.available ? 'bg-secondary/20 text-secondary' : 'bg-error-container text-on-error-container'}">${item.available ? 'Available' : 'Unavailable'}</span></td>
           <td class="p-3 text-right whitespace-nowrap">
@@ -653,8 +724,16 @@
     document.getElementById('select-all-orders').addEventListener('change', (e) => { const v = getFilteredOrders(); if (e.target.checked) v.forEach(o => selectedOrderIds.add(o.id)); else v.forEach(o => selectedOrderIds.delete(o.id)); renderOrdersManager(); });
     document.getElementById('bulk-delete-btn').addEventListener('click', async () => { await Promise.all([...selectedOrderIds].map(id => deleteDoc(doc(db, 'orders', id)))); selectedOrderIds.clear(); });
 
+    document.getElementById('new-item-category').addEventListener('change', (e) => {
+      const customInput = document.getElementById('new-item-category-custom');
+      const isNew = e.target.value === '__new__';
+      customInput.hidden = !isNew;
+      customInput.required = isNew;
+      if (isNew) customInput.focus();
+    });
+
     document.getElementById('seed-menu-btn').addEventListener('click', async () => {
-      await Promise.all(SEED_MENU_ITEMS.map(item => setDoc(doc(db, 'menuItems', item.id), { name: item.name, category: item.category, description: item.description, price: item.price, variants: item.variants, available: true, updatedAt: serverTimestamp() }, { merge: true })));
+      await Promise.all(SEED_MENU_ITEMS.map(item => setDoc(doc(db, 'menuItems', item.id), { name: item.name, category: item.category, categoryLabel: formatCategoryLabel(item.category), description: item.description, price: item.price, variants: item.variants, available: true, updatedAt: serverTimestamp() }, { merge: true })));
     });
 
     document.getElementById('split-variants-btn').addEventListener('click', async () => {
@@ -669,6 +748,7 @@
           writes.push(setDoc(doc(db, 'menuItems', newId), {
             name: `${item.name} (${v.label})`,
             category: item.category || 'snacks',
+            categoryLabel: item.categoryLabel || formatCategoryLabel(item.category || 'snacks'),
             description: item.description || '',
             price,
             variants: [{ label: 'Standard', price }],
@@ -684,12 +764,33 @@
     document.getElementById('add-menu-item-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('new-item-name').value.trim();
-      const category = document.getElementById('new-item-category').value;
       const price = Number(document.getElementById('new-item-price').value);
       const description = document.getElementById('new-item-desc').value.trim();
       if (!name || !price || !description) return;
-      await addDoc(collection(db, 'menuItems'), { name, category, price, description, variants: [{ label: 'Standard', price }], available: true, createdAt: serverTimestamp() });
+      let category, categoryLabel;
+      try {
+        ({ category, categoryLabel } = getSelectedCategoryForSave());
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+      await addDoc(collection(db, 'menuItems'), {
+        name,
+        category,
+        categoryLabel,
+        price,
+        description,
+        variants: [{ label: 'Standard', price }],
+        available: true,
+        createdAt: serverTimestamp()
+      });
       e.target.reset();
+      const customInput = document.getElementById('new-item-category-custom');
+      customInput.value = '';
+      customInput.hidden = true;
+      customInput.required = false;
+      syncCategoryDropdown(Object.values(menuDocsMap));
+      document.getElementById('new-item-category').value = category;
     });
 
     const offerTypeEl = document.getElementById('offer-type');
