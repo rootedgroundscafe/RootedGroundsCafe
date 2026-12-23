@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Rooted Grounds — Admin Command Center</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -44,6 +45,7 @@
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
+    #auth-view img { max-width: 64px; max-height: 64px; object-fit: cover; }
   </style>
 </head>
 <body class="bg-background text-on-surface font-body antialiased">
@@ -183,7 +185,7 @@
             <button id="bulk-delete-btn" type="button" disabled class="px-4 py-2 rounded-DEFAULT bg-error-container text-on-error-container border border-error text-xs font-label disabled:opacity-40"><span id="bulk-delete-label">Delete Selected (0)</span></button>
           </div>
           <div class="bg-surface border border-border-subtle rounded-lg overflow-x-auto">
-            <table class="w-full text-left text-sm min-w-[920px]"><thead class="bg-surface-subtle border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="p-3 w-10"><input id="select-all-orders" type="checkbox"></th><th class="p-3">Date &amp; Time</th><th class="p-3">Order Type</th><th class="p-3">Customer &amp; Phone</th><th class="p-3">Table / Address</th><th class="p-3">GPS</th><th class="p-3">Items</th><th class="p-3 text-right">Total</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr></thead><tbody id="orders-manager-tbody" class="divide-y divide-border-subtle"></tbody></table>
+            <table class="w-full text-left text-sm min-w-[960px]"><thead class="bg-surface-subtle border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="p-3 w-10"><input id="select-all-orders" type="checkbox"></th><th class="p-3">Date &amp; Time</th><th class="p-3">Order Type</th><th class="p-3">Customer &amp; Phone</th><th class="p-3">Table / Address</th><th class="p-3">GPS</th><th class="p-3">Items</th><th class="p-3">Gift</th><th class="p-3 text-right">Total</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr></thead><tbody id="orders-manager-tbody" class="divide-y divide-border-subtle"></tbody></table>
           </div>
         </section>
 
@@ -368,8 +370,8 @@
             <p id="notif-status-msg" class="text-xs text-secondary" hidden></p>
           </div>
           <div class="lg:col-span-7 bg-surface border border-border-subtle rounded-lg p-5 overflow-x-auto">
-            <h3 class="font-headline text-lg text-on-surface mb-3">Loyalty Tracker (Dine-In &amp; Takeaway Only · ₹100+ · 8 Visits = Gift)</h3>
-            <table class="w-full text-left text-sm min-w-[540px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Notify</th><th class="py-2">Customer</th><th class="py-2">Phone</th><th class="py-2">Visits</th><th class="py-2">Gift</th></tr></thead><tbody id="loyalty-customers-tbody" class="divide-y divide-border-subtle"></tbody></table>
+            <h3 class="font-headline text-lg text-on-surface mb-3">Loyalty Tracker (Dine-In &amp; Takeaway Only · ₹100+ · 8 Visits = ₹99 Gift)</h3>
+            <table class="w-full text-left text-sm min-w-[620px]"><thead class="border-b border-border-subtle text-on-surface-muted text-xs"><tr><th class="py-2">Notify</th><th class="py-2">Customer</th><th class="py-2">Phone</th><th class="py-2">Visits</th><th class="py-2">Gift</th><th class="py-2 text-right">Action</th></tr></thead><tbody id="loyalty-customers-tbody" class="divide-y divide-border-subtle"></tbody></table>
           </div>
         </section>
       </main>
@@ -410,7 +412,7 @@
   </div>
 
   <script type="module">
-    import { auth, db, DEFAULT_STORE_SETTINGS, SEED_MENU_ITEMS, escapeHTML, normalizePhone } from './firebase-config.js';
+    import { auth, db, DEFAULT_STORE_SETTINGS, SEED_MENU_ITEMS, LOYALTY_GIFT_VISITS, escapeHTML, normalizePhone } from './firebase-config.js';
     import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
     import { collection, addDoc, onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
@@ -543,6 +545,13 @@
             customer: data.customerName || 'Guest', phone: data.customerPhone || '-',
             table: data.tableNumber || '-', orderType: data.orderType || 'Dine-In',
             gpsLocation: data.gpsLocation || null, itemsRaw: data.items || '',
+            loyaltyEligible: Boolean(data.loyaltyEligible),
+            loyaltyAwarded: Boolean(data.loyaltyAwarded),
+            giftRedeemed: Boolean(data.giftRedeemed),
+            giftType: data.giftType || '',
+            giftItem: data.giftItem || '',
+            giftDiscount: Number(data.giftDiscount || 0),
+            giftSettled: Boolean(data.giftSettled),
             total: Number(data.totalAmount) || 0, status: data.status || 'Preparing'
           };
         }).sort((a, b) => b.timestamp - a.timestamp);
@@ -664,7 +673,7 @@
       const visible = getFilteredOrders();
       document.getElementById('bulk-delete-btn').disabled = selectedOrderIds.size === 0;
       document.getElementById('bulk-delete-label').textContent = `Delete Selected (${selectedOrderIds.size})`;
-      document.getElementById('orders-manager-tbody').innerHTML = visible.map(o => `<tr><td class="p-3"><input type="checkbox" data-order-select="${escapeHTML(o.id)}" ${selectedOrderIds.has(o.id) ? 'checked' : ''}></td><td class="p-3 text-xs tabular-nums whitespace-nowrap">${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</td><td class="p-3 text-xs font-semibold text-secondary whitespace-nowrap">${escapeHTML(o.orderType)}</td><td class="p-3">${escapeHTML(o.customer)}<div class="text-xs text-on-surface-muted">${escapeHTML(o.phone)}</div></td><td class="p-3 text-xs">${escapeHTML(o.table)}</td><td class="p-3 text-xs">${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Map Pin</a>` : '-'}</td><td class="p-3 text-xs">${escapeHTML(o.itemsRaw.slice(0, 30))}${o.itemsRaw.length > 30 ? '…' : ''} <button type="button" data-view-order="${escapeHTML(o.id)}" class="text-accent underline">[View Full]</button></td><td class="p-3 text-right text-accent tabular-nums">${formatINR(o.total)}</td><td class="p-3 text-xs">${escapeHTML(o.status)}</td><td class="p-3 text-right whitespace-nowrap"><button type="button" data-toggle-status="${escapeHTML(o.id)}" class="px-2.5 py-1 rounded-sm bg-surface-subtle border border-border-subtle text-xs mr-1">${o.status === 'Preparing' ? 'Mark Complete' : 'Set Preparing'}</button><button type="button" data-delete-order="${escapeHTML(o.id)}" class="text-error text-xs">Del</button></td></tr>`).join('') || `<tr><td colspan="10" class="p-6 text-center text-on-surface-muted">No orders</td></tr>`;
+      document.getElementById('orders-manager-tbody').innerHTML = visible.map(o => `<tr><td class="p-3"><input type="checkbox" data-order-select="${escapeHTML(o.id)}" ${selectedOrderIds.has(o.id) ? 'checked' : ''}></td><td class="p-3 text-xs tabular-nums whitespace-nowrap">${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</td><td class="p-3 text-xs font-semibold text-secondary whitespace-nowrap">${escapeHTML(o.orderType)}</td><td class="p-3">${escapeHTML(o.customer)}<div class="text-xs text-on-surface-muted">${escapeHTML(o.phone)}</div></td><td class="p-3 text-xs">${escapeHTML(o.table)}</td><td class="p-3 text-xs">${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Map Pin</a>` : '-'}</td><td class="p-3 text-xs">${escapeHTML(o.itemsRaw.slice(0, 30))}${o.itemsRaw.length > 30 ? '…' : ''} <button type="button" data-view-order="${escapeHTML(o.id)}" class="text-accent underline">[View Full]</button></td><td class="p-3 text-xs">${o.giftRedeemed ? `<span class="px-2 py-0.5 rounded-full bg-accent text-on-accent text-[11px] font-label font-semibold whitespace-nowrap">${escapeHTML(o.giftType === 'item' && o.giftItem ? `YES (${o.giftItem})` : `YES (₹${o.giftDiscount || 99} off)`)}</span>` : '<span class="text-on-surface-muted">No</span>'}</td><td class="p-3 text-right text-accent tabular-nums">${formatINR(o.total)}</td><td class="p-3 text-xs">${escapeHTML(o.status)}</td><td class="p-3 text-right whitespace-nowrap"><button type="button" data-toggle-status="${escapeHTML(o.id)}" class="px-2.5 py-1 rounded-sm bg-surface-subtle border border-border-subtle text-xs mr-1">${o.status === 'Preparing' ? 'Mark Complete' : 'Set Preparing'}</button><button type="button" data-delete-order="${escapeHTML(o.id)}" class="text-error text-xs">Del</button></td></tr>`).join('') || `<tr><td colspan="11" class="p-6 text-center text-on-surface-muted">No orders</td></tr>`;
     }
 
     function renderMenuManager() {
@@ -726,7 +735,7 @@
     }
 
     function renderLoyalty() {
-      const gifts = customersList.filter(c => Number(c.visits || 0) >= 8);
+      const gifts = customersList.filter(c => Number(c.visits || 0) >= LOYALTY_GIFT_VISITS);
       const banner = document.getElementById('loyalty-gift-alert-banner');
       if (gifts.length) { document.getElementById('loyalty-gift-alert-text').textContent = `Loyalty Gift Ready (8+ Visits): ${gifts.map(c => `${c.name || 'Guest'} (${c.phone || c.id})`).join(', ')}`; banner.hidden = false; }
       else banner.hidden = true;
@@ -734,8 +743,8 @@
       document.getElementById('loyalty-customers-tbody').innerHTML = customersList.map(c => {
         const phone = String(c.phone || c.id || '');
         const visits = Number(c.visits || 0);
-        return `<tr class="${visits >= 8 ? 'bg-accent-surface/35' : ''}"><td class="py-2"><input type="checkbox" data-notify-select="${escapeHTML(phone)}" ${selectedNotifyPhones.has(phone) ? 'checked' : ''}></td><td class="py-2">${escapeHTML(c.name || 'Guest')}</td><td class="py-2 tabular-nums">${escapeHTML(phone)}</td><td class="py-2 text-accent tabular-nums">${visits} / 8</td><td class="py-2 text-xs">${visits >= 8 ? '<span class="px-2 py-0.5 rounded-full bg-accent text-on-accent">Gift Ready</span>' : (c.agreeOffers !== false ? 'Opted-In' : 'No Alerts')}</td></tr>`;
-      }).join('') || `<tr><td colspan="5" class="py-4 text-center text-on-surface-muted">No customers yet.</td></tr>`;
+        return `<tr class="${visits >= LOYALTY_GIFT_VISITS ? 'bg-accent-surface/35' : ''}"><td class="py-2"><input type="checkbox" data-notify-select="${escapeHTML(phone)}" ${selectedNotifyPhones.has(phone) ? 'checked' : ''}></td><td class="py-2">${escapeHTML(c.name || 'Guest')}</td><td class="py-2 tabular-nums">${escapeHTML(phone)}</td><td class="py-2 text-accent tabular-nums">${Math.min(visits, LOYALTY_GIFT_VISITS)} / ${LOYALTY_GIFT_VISITS}</td><td class="py-2 text-xs">${visits >= LOYALTY_GIFT_VISITS ? '<span class="px-2 py-0.5 rounded-full bg-accent text-on-accent">₹99 Gift Ready</span>' : (c.agreeOffers !== false ? 'Opted-In' : 'No Alerts')}</td><td class="py-2 text-right">${visits > 0 ? `<button type="button" data-reset-loyalty="${escapeHTML(normalizePhone(phone))}" class="px-2.5 py-1 rounded-sm bg-surface-elevated border border-accent text-accent text-xs">Redeem &amp; Reset</button>` : '-'}</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="py-4 text-center text-on-surface-muted">No customers yet.</td></tr>`;
     }
 
     function renderExpenses() {
@@ -804,14 +813,8 @@
         return;
       }
       await addDoc(collection(db, 'menuItems'), {
-        name,
-        category,
-        categoryLabel,
-        price,
-        description,
-        variants: [{ label: 'Standard', price }],
-        available: true,
-        createdAt: serverTimestamp()
+        name, category, categoryLabel, price, description,
+        variants: [{ label: 'Standard', price }], available: true, createdAt: serverTimestamp()
       });
       e.target.reset();
       const customInput = document.getElementById('new-item-category-custom');
@@ -878,18 +881,14 @@
         discountPercent: Number(document.getElementById('offer-discount-pct').value || 0),
         buyItem: type === 'bogo' ? document.getElementById('offer-buy-item').value.trim() : '',
         freeItem: type === 'bogo' ? document.getElementById('offer-free-item').value.trim() : '',
-        bundleItems: type === 'bundle'
-          ? document.getElementById('offer-bundle-items').value.split(',').map(s => s.trim()).filter(Boolean)
-          : [],
+        bundleItems: type === 'bundle' ? document.getElementById('offer-bundle-items').value.split(',').map(s => s.trim()).filter(Boolean) : [],
         bundlePrice: type === 'bundle' ? Number(document.getElementById('offer-bundle-price').value || 0) : 0,
         specialDesc: type === 'special' ? document.getElementById('offer-special-desc').value.trim() : '',
         specialPrice: type === 'special' ? Number(document.getElementById('offer-special-price').value || 0) : 0,
         showInSpecials: document.getElementById('offer-show-special').checked,
-        audience,
-        targetPhone: audience === 'specific' ? targetPhone : '',
+        audience, targetPhone: audience === 'specific' ? targetPhone : '',
         bundleable: document.getElementById('offer-bundleable').checked,
-        active: true,
-        createdAt: serverTimestamp()
+        active: true, createdAt: serverTimestamp()
       });
       e.target.reset();
       document.getElementById('offer-buy-item').value = '';
@@ -902,7 +901,6 @@
 
     let activePickerMode = null;
     let pickerSelectedSet = new Set();
-
     const pickerBackdrop = document.getElementById('item-picker-backdrop');
     const pickerTitleEl = document.getElementById('item-picker-title');
     const pickerSubtitleEl = document.getElementById('item-picker-subtitle');
@@ -971,10 +969,7 @@
       pickerSearchEl.focus();
     }
 
-    function closeItemPicker() {
-      pickerBackdrop.hidden = true;
-      activePickerMode = null;
-    }
+    function closeItemPicker() { pickerBackdrop.hidden = true; activePickerMode = null; }
 
     document.querySelectorAll('[data-picker-target]').forEach(btn => btn.addEventListener('click', () => openItemPicker(btn.dataset.pickerTarget)));
     pickerSearchEl.addEventListener('input', renderPickerList);
@@ -1081,12 +1076,44 @@
       if (view) {
         const o = allOrders.find(x => x.id === view.dataset.viewOrder);
         if (!o) return;
-        document.getElementById('order-modal-body').innerHTML = `<p><strong>Date &amp; Time:</strong> ${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</p><p><strong>Type:</strong> ${escapeHTML(o.orderType)}</p><p><strong>Customer:</strong> ${escapeHTML(o.customer)} (${escapeHTML(o.phone)})</p><p><strong>Table/Address:</strong> ${escapeHTML(o.table)}</p><p><strong>GPS:</strong> ${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Open Map</a>` : 'None'}</p><p><strong>Items:</strong> ${escapeHTML(o.itemsRaw)}</p><p><strong>Total:</strong> ${formatINR(o.total)}</p>`;
+        const giftText = o.giftRedeemed ? (o.giftType === 'item' && o.giftItem ? `YES — Free Item: ${o.giftItem} (₹${o.giftDiscount || 99})` : `YES — ₹${o.giftDiscount || 99} Off`) : 'NO';
+        document.getElementById('order-modal-body').innerHTML = `<p><strong>Date &amp; Time:</strong> ${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</p><p><strong>Type:</strong> ${escapeHTML(o.orderType)}</p><p><strong>Customer:</strong> ${escapeHTML(o.customer)} (${escapeHTML(o.phone)})</p><p><strong>Table/Address:</strong> ${escapeHTML(o.table)}</p><p><strong>GPS:</strong> ${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Open Map</a>` : 'None'}</p><p><strong>Items:</strong> ${escapeHTML(o.itemsRaw)}</p><p><strong>8-Visit Gift Redeemed:</strong> ${escapeHTML(giftText)}</p><p><strong>Total:</strong> ${formatINR(o.total)}</p>`;
         document.getElementById('order-modal-backdrop').hidden = false;
         return;
       }
+
       const st = e.target.closest('[data-toggle-status]');
-      if (st) { const o = allOrders.find(x => x.id === st.dataset.toggleStatus); if (o) await updateDoc(doc(db, 'orders', o.id), { status: o.status === 'Preparing' ? 'Completed' : 'Preparing' }); return; }
+      if (st) {
+        const o = allOrders.find(x => x.id === st.dataset.toggleStatus);
+        if (!o) return;
+        const nextStatus = o.status === 'Preparing' ? 'Completed' : 'Preparing';
+        await updateDoc(doc(db, 'orders', o.id), { status: nextStatus });
+
+        const phoneKey = normalizePhone(o.phone);
+        if (nextStatus === 'Completed' && phoneKey.length >= 10) {
+          const cust = customersList.find(c => normalizePhone(c.phone || c.id) === phoneKey) || {};
+          const currentVisits = Number(cust.visits || 0);
+          if (o.giftRedeemed && !o.giftSettled) {
+            await setDoc(doc(db, 'customers', phoneKey), { visits: 0, lastGiftRedeemedAt: serverTimestamp() }, { merge: true });
+            await updateDoc(doc(db, 'orders', o.id), { giftSettled: true });
+          } else if (o.loyaltyEligible && !o.loyaltyAwarded) {
+            const nextVisits = Math.min(LOYALTY_GIFT_VISITS, currentVisits + 1);
+            await setDoc(doc(db, 'customers', phoneKey), { visits: nextVisits, lastCompletedAt: serverTimestamp() }, { merge: true });
+            await updateDoc(doc(db, 'orders', o.id), { loyaltyAwarded: true });
+          }
+        }
+        return;
+      }
+
+      const resetLoyaltyBtn = e.target.closest('[data-reset-loyalty]');
+      if (resetLoyaltyBtn) {
+        const phoneKey = normalizePhone(resetLoyaltyBtn.dataset.resetLoyalty);
+        if (phoneKey.length >= 10) {
+          await setDoc(doc(db, 'customers', phoneKey), { visits: 0, lastGiftRedeemedAt: serverTimestamp() }, { merge: true });
+        }
+        return;
+      }
+
       const delOrd = e.target.closest('[data-delete-order]');
       if (delOrd) { await deleteDoc(doc(db, 'orders', delOrd.dataset.deleteOrder)); return; }
 
