@@ -3,7 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rooted Grounds Cafe &amp; Great Coffee, Freshly Crafted</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title>Rooted Grounds Cafe &amp; Kitchen — Coffee, Shakes &amp; Delivery in Law Gate</title>
+  <meta name="description" content="Rooted Grounds Cafe & Kitchen on Lawgate Ashiana Road, Opposite ILA Restaurant. Fresh coffee, shakes, burgers, dine-in tables, and WhatsApp delivery in Law Gate & Green Valley.">
+  <link rel="canonical" href="https://rootedgroundscafe.food/">
+
+  <!-- Open Graph / WhatsApp / Social -->
+  <meta property="og:type" content="restaurant">
+  <meta property="og:site_name" content="Rooted Grounds Cafe &amp; Kitchen">
+  <meta property="og:title" content="Rooted Grounds Cafe &amp; Kitchen — Great Coffee, Freshly Crafted">
+  <meta property="og:description" content="Dine-in tables and local WhatsApp delivery across Law Gate &amp; Green Valley. Loyalty stamps on Dine-In &amp; Takeaway.">
+  <meta property="og:url" content="https://rootedgroundscafe.food/">
+  <meta property="og:image" content="https://rootedgroundscafe.food/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rooted Grounds Cafe &amp; Kitchen">
+  <meta name="twitter:description" content="Fresh brews, shakes, burgers, and delivery in Law Gate &amp; Green Valley.">
+  <meta name="twitter:image" content="https://rootedgroundscafe.food/logo.png">
+
+  <!-- Local Business JSON-LD Schema -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CafeOrCoffeeShop",
+      "name": "Rooted Grounds Cafe & Kitchen",
+      "url": "https://rootedgroundscafe.food/",
+      "image": "https://rootedgroundscafe.food/logo.png",
+      "telephone": "+91-70045-06648",
+      "priceRange": "₹₹",
+      "servesCuisine": ["Coffee", "Shakes", "Burgers", "Fries", "Cafe Food"],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Opposite ILA Restaurant, Lawgate Ashiana Road",
+        "addressLocality": "Phagwara",
+        "addressRegion": "Punjab",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 31.254073,
+        "longitude": 75.694138
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "10:00",
+          "closes": "23:30"
+        }
+      ],
+      "sameAs": [
+        "https://www.instagram.com/rootedgrounds_cafe/"
+      ]
+    }
+  </script>
+
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};
@@ -108,7 +161,6 @@
           <a href="#reserve" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Reserve</a>
           <a href="#instagram" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Instagram</a>
           <a href="#location-map" class="text-sm font-label text-on-surface-muted hover:text-accent transition-colors whitespace-nowrap">Location</a>
-          
         </nav>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
@@ -185,7 +237,7 @@
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         <div class="lg:col-span-6">
           <div class="relative w-full h-80 rounded-lg overflow-hidden border border-parchment-border bg-surface shadow-md">
-            <img src="/burger fries.jpg" alt="Rooted Grounds cafe interior seating" class="cafe-photo w-full h-full object-cover object-center">
+            <img src="/burger fries.jpg" alt="Rooted Grounds burgers and fries" class="cafe-photo w-full h-full object-cover object-center">
           </div>
         </div>
         <div class="lg:col-span-6 flex flex-col gap-gutter-md">
@@ -194,13 +246,13 @@
             A Bench by the Window. A Table That Doesn&#39;t Rush You.
           </h2>
           <p class="text-sm sm:text-base text-on-parchment-muted text-pretty">
-            Rooted Grounds was built around one conviction: great food deserves a warm, unhurried room to be enjoyed in.
+            Rooted Grounds was built around one conviction: great coffee deserves a warm, unhurried room to be enjoyed in.
           </p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-2 border-t border-parchment-border">
             <div><span class="font-headline text-lg text-primary block">Sip</span><span class="text-xs text-on-parchment-muted">Fresh Brews &amp; Shakes</span></div>
             <div><span class="font-headline text-lg text-primary block">Relax</span><span class="text-xs text-on-parchment-muted">Botanical Corners</span></div>
             <div><span class="font-headline text-lg text-primary block">Bite</span><span class="text-xs text-on-parchment-muted">Crisp Plates</span></div>
-            <div><span class="font-headline text-lg text-primary block">8-Visit Gift</span><span class="text-xs text-on-parchment-muted">₹100+ Min Per Visit</span></div>
+            <div><span class="font-headline text-lg text-primary block">8-Visit Gift</span><span id="story-gift-value" class="text-xs text-on-parchment-muted">Up to ₹99 Value</span></div>
           </div>
         </div>
       </div>
@@ -216,7 +268,7 @@
               Visit Our Cafe or Order Straight to Your Door
             </h2>
           </div>
-          <p class="text-sm text-on-surface-muted max-w-sm">
+          <p id="delivery-rules-text" class="text-sm text-on-surface-muted max-w-sm">
             Delivering across Law Gate and Green Valley. ₹30 delivery fee applies on delivery orders below ₹120; free above ₹120.
           </p>
         </div>
@@ -231,7 +283,7 @@
                   <span class="text-on-surface-muted tabular-nums">10:00 AM – 11:30 PM</span>
                 </div>
                 <h3 class="font-headline text-xl text-on-surface">Rooted Grounds — Lawgate Ashiana Road</h3>
-                <p class="text-sm text-on-surface-muted">Opposite ILA restaurant. Cozy booths, warm lighting, fresh shakes, burgers, and fries served directly to your table.</p>
+                <p class="text-sm text-on-surface-muted">Opposite ILA Restaurant. Cozy vibes, warm lighting, fresh shakes, burgers, and fries served directly to your table.</p>
               </div>
             </div>
             <div class="px-gutter-lg pb-gutter-lg pt-3 border-t border-border-subtle flex items-center justify-between">
@@ -242,14 +294,14 @@
 
           <article class="bg-surface-elevated border border-border-subtle rounded-lg overflow-hidden flex flex-col justify-between">
             <div>
-              <img src="/pexels-mediha-ekici-2150926769-31701975.jpg" alt="Rooted Grounds & Delivery" class="cafe-photo w-full h-56 object-cover">
+              <img src="/pexels-mediha-ekici-2150926769-31701975.jpg" alt="Rooted Grounds Delivery" class="cafe-photo w-full h-56 object-cover">
               <div class="p-gutter-lg flex flex-col gap-2">
                 <div class="flex items-center justify-between text-xs font-label">
                   <span class="text-accent uppercase tracking-wider">Now Delivering</span>
                   <span class="text-on-surface-muted">Law Gate &amp; Green Valley</span>
                 </div>
                 <h3 class="font-headline text-xl text-on-surface">Fresh Delivery via WhatsApp</h3>
-                <p class="text-sm text-on-surface-muted">Select Law Gate or Green Valley, share your live GPS pin automatically, and get fresh orders sent to you.</p>
+                <p class="text-sm text-on-surface-muted">Select Law Gate or Green Valley, share your live GPS pin automatically, and get fresh orders sent to us.</p>
               </div>
             </div>
             <div class="px-gutter-lg pb-gutter-lg pt-3 border-t border-border-subtle flex items-center justify-between">
@@ -352,7 +404,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
           <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="bg-surface-elevated border border-border-subtle hover:border-accent rounded-lg overflow-hidden flex flex-col">
             <img src="/IMG_4636.JPG" alt="Dine-in seating" class="cafe-photo w-full h-48 object-cover">
-            <div class="p-gutter-md"><p class="text-xs font-label text-secondary uppercase">@rootedgrounds_cafe · Dine-In</p><p class="text-sm text-on-surface-muted mt-1">Low tables and cozy evenings Opposite ILA restaurant.</p></div>
+            <div class="p-gutter-md"><p class="text-xs font-label text-secondary uppercase">@rootedgrounds_cafe · Dine-In</p><p class="text-sm text-on-surface-muted mt-1">Low tables and cozy evenings opposite ILA Restaurant Living.</p></div>
           </a>
           <a href="https://www.instagram.com/rootedgrounds_cafe/" target="_blank" rel="noopener noreferrer" class="bg-surface-elevated border border-border-subtle hover:border-accent rounded-lg overflow-hidden flex flex-col">
             <img src="cold-coffee.jpg" alt="Drinks and shakes" class="w-full h-48 object-cover bg-surface-subtle" onerror="this.onerror=null; this.src='logo.png';">
@@ -373,7 +425,7 @@
           <div>
             <span class="text-xs font-label text-accent uppercase tracking-wider font-semibold">Find Us on Maps</span>
             <h2 class="font-headline text-2xl sm:text-3xl font-bold text-on-surface mt-1">Rooted Grounds Cafe Location</h2>
-            <p class="text-sm text-on-surface-muted mt-1">Opposite ILA restaurant, Lawgate Ashiana Road · Delivering in Law Gate &amp; Green Valley.</p>
+            <p class="text-sm text-on-surface-muted mt-1">Opposite ILA Restaurant, Lawgate Ashiana Road · Delivering in Law Gate &amp; Green Valley.</p>
           </div>
           <a href="https://maps.google.com/?q=ROOTED+GROUNDS+CAFE" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-label text-accent hover:text-secondary whitespace-nowrap">Open in Google Maps →</a>
         </div>
@@ -388,7 +440,7 @@
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-on-surface-muted">
         <div>
           <p class="font-headline text-lg text-on-surface">Rooted Grounds Cafe</p>
-          <p>Opposite ILA restaurant, Lawgate Ashiana Road · +91 70045 06648</p>
+          <p>Opposite ILA Restaurant, Lawgate Ashiana Road · +91 70045 06648</p>
         </div>
         <div class="flex flex-wrap gap-4">
           <a href="menu.html" class="hover:text-accent">Full Menu</a>
@@ -437,7 +489,7 @@
 
   <script type="module">
     import { db, CAFE_WHATSAPP_NUMBER, SEED_MENU_ITEMS, escapeHTML, loadCachedCustomer, saveCachedCustomer, loadCachedCart, saveCachedCart } from './firebase-config.js';
-    import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+    import { doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
     const cached = loadCachedCustomer();
     if (cached.customerName) document.getElementById('res-name').value = cached.customerName;
@@ -494,6 +546,24 @@
     renderFeaturedTiles(currentItems);
     updateHeaderCount();
 
+    onSnapshot(doc(db, 'settings', 'store'), (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data() || {};
+
+      const giftVal = Number(data.loyaltyGiftValue ?? data.giftMaxValue ?? 99);
+      const giftEl = document.getElementById('story-gift-value');
+      if (giftEl && Number.isFinite(giftVal) && giftVal > 0) {
+        giftEl.textContent = `Up to ₹${giftVal} Value`;
+      }
+
+      const fee = Number(data.deliveryFee ?? 30);
+      const freeMin = Number(data.freeDeliveryMinOrder ?? 120);
+      const deliveryEl = document.getElementById('delivery-rules-text');
+      if (deliveryEl) {
+        deliveryEl.textContent = `Delivering across Law Gate and Green Valley. ₹${fee} delivery fee applies on delivery orders below ₹${freeMin}; free above ₹${freeMin}.`;
+      }
+    });
+
     onSnapshot(collection(db, 'menuItems'), (snap) => {
       if (snap.empty) return;
       const list = [];
@@ -528,7 +598,7 @@
       if (!name || !phone) return;
       saveCachedCustomer({ customerName: name, customerPhone: phone });
       document.getElementById('reserve-confirm-msg').hidden = false;
-      const msg = `🍽️ *TABLE RESERVATION REQUEST* 🍽️\n👤 *Guest:* ${name}\n📞 *Phone:* ${phone}\n👥 *Party:* ${guests}\n🕒 *Time:* ${time}\n📍 *Location:* Rooted Grounds Cafe, Opposite ILA, Lawgate Ashiana Road`;
+      const msg = `🍽️ *TABLE RESERVATION REQUEST* 🍽️\n👤 *Guest:* ${name}\n📞 *Phone:* ${phone}\n👥 *Party:* ${guests}\n🕒 *Time:* ${time}\n📍 *Location:* Rooted Grounds Cafe, Opposite ILA Restaurant, Lawgate Ashiana Road`;
       const url = `https://wa.me/${CAFE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
       const isMobileOrSafari = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/^((?!chrome|android).)*safari/i.test(navigator.userAgent));
       if (isMobileOrSafari) window.location.href = url;

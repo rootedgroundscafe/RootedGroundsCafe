@@ -299,7 +299,7 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <label class="flex flex-col gap-1 text-xs text-on-surface-muted">
                 Delivery Fee (₹)
                 <input id="set-delivery-fee" type="number" min="0" value="30" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
@@ -307,6 +307,10 @@
               <label class="flex flex-col gap-1 text-xs text-on-surface-muted">
                 Free Delivery Min Order (₹)
                 <input id="set-free-delivery-min" type="number" min="0" value="120" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1 text-xs text-on-surface-muted">
+                Loyalty Min Spend (₹)
+                <input id="set-loyalty-min-spend" type="number" min="0" value="100" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
               </label>
             </div>
 
@@ -544,6 +548,7 @@
             timestamp: dateObj.getTime(), dateObj,
             customer: data.customerName || 'Guest', phone: data.customerPhone || '-',
             table: data.tableNumber || '-', orderType: data.orderType || 'Dine-In',
+            cookingInstructions: data.cookingInstructions || '',
             gpsLocation: data.gpsLocation || null, itemsRaw: data.items || '',
             loyaltyEligible: Boolean(data.loyaltyEligible),
             loyaltyAwarded: Boolean(data.loyaltyAwarded),
@@ -637,6 +642,7 @@
       }
       document.getElementById('set-delivery-fee').value = storeSettings.deliveryFee ?? 30;
       document.getElementById('set-free-delivery-min').value = storeSettings.freeDeliveryMinOrder ?? 120;
+      document.getElementById('set-loyalty-min-spend').value = storeSettings.loyaltyMinSpend ?? 100;
       document.getElementById('set-delivery-enabled').checked = storeSettings.deliveryEnabled !== false;
       document.getElementById('set-takeaway-enabled').checked = storeSettings.takeawayEnabled !== false;
     }
@@ -1022,6 +1028,7 @@
         menuStatus: storeSettings.menuStatus || 'open',
         deliveryFee: Number(document.getElementById('set-delivery-fee').value || 0),
         freeDeliveryMinOrder: Number(document.getElementById('set-free-delivery-min').value || 0),
+        loyaltyMinSpend: Number(document.getElementById('set-loyalty-min-spend').value || 0),
         deliveryEnabled: document.getElementById('set-delivery-enabled').checked,
         takeawayEnabled: document.getElementById('set-takeaway-enabled').checked,
         updatedAt: serverTimestamp()
@@ -1077,7 +1084,7 @@
         const o = allOrders.find(x => x.id === view.dataset.viewOrder);
         if (!o) return;
         const giftText = o.giftRedeemed ? (o.giftType === 'item' && o.giftItem ? `YES — Free Item: ${o.giftItem} (₹${o.giftDiscount || 99})` : `YES — ₹${o.giftDiscount || 99} Off`) : 'NO';
-        document.getElementById('order-modal-body').innerHTML = `<p><strong>Date &amp; Time:</strong> ${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</p><p><strong>Type:</strong> ${escapeHTML(o.orderType)}</p><p><strong>Customer:</strong> ${escapeHTML(o.customer)} (${escapeHTML(o.phone)})</p><p><strong>Table/Address:</strong> ${escapeHTML(o.table)}</p><p><strong>GPS:</strong> ${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Open Map</a>` : 'None'}</p><p><strong>Items:</strong> ${escapeHTML(o.itemsRaw)}</p><p><strong>8-Visit Gift Redeemed:</strong> ${escapeHTML(giftText)}</p><p><strong>Total:</strong> ${formatINR(o.total)}</p>`;
+        document.getElementById('order-modal-body').innerHTML = `<p><strong>Date &amp; Time:</strong> ${escapeHTML(o.dateStr)} · ${escapeHTML(o.time)}</p><p><strong>Type:</strong> ${escapeHTML(o.orderType)}</p><p><strong>Customer:</strong> ${escapeHTML(o.customer)} (${escapeHTML(o.phone)})</p><p><strong>Table/Address:</strong> ${escapeHTML(o.table)}</p><p><strong>GPS:</strong> ${o.gpsLocation?.mapsLink ? `<a href="${escapeHTML(o.gpsLocation.mapsLink)}" target="_blank" class="text-accent underline">Open Map</a>` : 'None'}</p><p><strong>Items:</strong> ${escapeHTML(o.itemsRaw)}</p><p><strong>Cooking Instructions:</strong> ${escapeHTML(o.cookingInstructions || 'None')}</p><p><strong>8-Visit Gift Redeemed:</strong> ${escapeHTML(giftText)}</p><p><strong>Total:</strong> ${formatINR(o.total)}</p>`;
         document.getElementById('order-modal-backdrop').hidden = false;
         return;
       }

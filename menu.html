@@ -217,6 +217,7 @@
     let customerPhone = cached.customerPhone || '';
     let deliveryArea = cached.deliveryArea === 'Green Valley' ? 'Green Valley' : 'Law Gate';
     let locationDetail = cached.locationDetail || '';
+    let cookingInstructions = '';
     let agreeOffers = cached.agreeOffers !== undefined ? Boolean(cached.agreeOffers) : true;
     let gpsCoords = null;
     let gpsStatusText = 'Tap Refresh GPS to attach live pin.';
@@ -228,6 +229,10 @@
     let redeemGift = false;
     let giftChoiceType = 'discount'; // 'discount' | 'item'
     let giftItemKey = '';
+
+    function getLoyaltyMinSpend() {
+      return Number(storeSettings.loyaltyMinSpend ?? LOYALTY_MIN_SPEND ?? 100);
+    }
 
     function isLoyaltyEligibleMode() {
       return orderMode === 'Dine-In' || orderMode === 'Takeaway';
@@ -249,6 +254,11 @@
         });
       });
       return out.sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    function getPickedGiftItem() {
+      if (!redeemGift || !canRedeemGift() || giftChoiceType !== 'item') return null;
+      return getEligibleGiftItems().find(g => g.key === giftItemKey) || null;
     }
 
     function openCartSidebar() {
@@ -350,8 +360,8 @@
     function getGiftDiscount(sub) {
       if (!redeemGift || !canRedeemGift() || sub <= 0) return 0;
       if (giftChoiceType === 'item') {
-        const picked = getEligibleGiftItems().find(g => g.key === giftItemKey);
-        return picked ? Math.min(sub, picked.price) : 0;
+        // Free item is added as a ₹0 gift line instead of discounting paid items in the cart
+        return 0;
       }
       return Math.min(sub, GIFT_MAX_VALUE);
     }
@@ -403,8 +413,9 @@
 
       const fee = Number(storeSettings.deliveryFee ?? 30);
       const freeMin = Number(storeSettings.freeDeliveryMinOrder ?? 120);
+      const minSpend = getLoyaltyMinSpend();
       document.getElementById('store-rules-caption').textContent =
-        `Loyalty stamps apply to Dine-In & Takeaway only (₹100+ min · 8 visits = ₹99 gift). Delivery: ₹${fee} below ₹${freeMin}, free above ₹${freeMin}.`;
+        `Loyalty stamps apply to Dine-In & Takeaway only (₹${minSpend}+ min · 8 visits = ₹${GIFT_MAX_VALUE} gift). Delivery: ₹${fee} below ₹${freeMin}, free above ₹${freeMin}.`;
     }
 
     const BASE_CATEGORIES = [
@@ -506,8 +517,12 @@
 
       const giftItems = getEligibleGiftItems();
       if (giftReady && !giftItemKey && giftItems.length) giftItemKey = giftItems[0].key;
+      const pickedGiftItem = getPickedGiftItem();
 
-      const diffForPoint = Math.max(0, LOYALTY_MIN_SPEND - sub);
+      const minSpend = getLoyaltyMinSpend();
+      const diffForPoint = Math.max(0, minSpend - sub);
+      const diffForFreeDelivery = Math.max(0, freeMin - sub);
+
       const phoneClean = normalizePhone(customerPhone);
       const visibleOffers = activeOffers.filter(o => {
         if (o.active === false) return false;
@@ -539,6 +554,17 @@
           </div>`
         : '';
 
+      const loyaltyOrDeliveryCard = isDelivery
+        ? `<div class="p-3 rounded-DEFAULT bg-surface-subtle border border-border-subtle text-xs flex flex-col gap-1">
+            <div class="flex justify-between font-label"><span class="text-accent uppercase">Delivery Status</span><span class="text-secondary tabular-nums">${sub >= freeMin ? 'FREE' : `₹${feeDefault} fee`}</span></div>
+            <p class="text-on-surface-muted tabular-nums">${sub >= freeMin ? '🎉 Free delivery unlocked!' : `Add ₹${diffForFreeDelivery} more for FREE delivery (₹${freeMin} min).`}</p>
+          </div>`
+        : `<div class="p-3 rounded-DEFAULT bg-surface-subtle border border-border-subtle text-xs flex flex-col gap-1">
+            <div class="flex justify-between font-label"><span class="text-accent uppercase">Loyalty Card</span><span id="loyalty-visits-count" class="text-secondary tabular-nums">${displayVisits} / ${LOYALTY_GIFT_VISITS} Visits</span></div>
+            <p id="loyalty-live-status" class="text-on-surface-muted tabular-nums">${giftReady ? '🎉 8 visits reached! Stamp awards after order completion.' : (sub >= minSpend ? 'Qualifies for +1 stamp once order is marked Completed.' : `Add ₹${diffForPoint} more for a stamp on completion (₹${minSpend} min).`)}</p>
+            ${giftControlsHtml}
+          </div>`;
+
       const offerBox = visibleOffers.length > 0
         ? `<div class="p-3 rounded-DEFAULT bg-accent-surface/60 border border-accent/60 flex flex-col gap-1.5 text-xs">
             <span class="font-label text-accent uppercase tracking-wider">Offers</span>
@@ -561,7 +587,9 @@
             <span class="text-on-surface-muted truncate">${escapeHTML(gpsStatusText)}</span>
             <button type="button" data-action="refresh-gps" class="px-2 py-1 rounded-sm bg-surface-elevated border border-border-subtle text-accent shrink-0">Refresh GPS</button>
           </div>`
-        : `<input type="text" data-input="locationDetail" value="${escapeHTML(locationDetail)}" placeholder="${isTakeaway ? 'Pickup Note (e.g., Packing preference)' : 'Table Number (e.g., Table 4) *'}" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">`;
+        : (isTakeaway
+            ? `<input type="text" data-input="locationDetail" value="${escapeHTML(locationDetail)}" placeholder="Pickup Note (e.g., Packing preference)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">`
+            : `<input type="text" inputmode="numeric" maxlength="1" pattern="[1-5]" data-input="locationDetail" value="${escapeHTML(locationDetail)}" placeholder="Table Number (1–5) *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">`);
 
       const checkoutDisabled = cart.length === 0 || storeSettings.menuStatus === 'closed' || isSubmitting;
 
@@ -576,21 +604,16 @@
           ${cart.length === 0
             ? `<p class="text-sm text-on-surface-muted text-center py-5 border border-dashed border-border-subtle rounded-DEFAULT">Your cart is empty.</p>`
             : cart.map(e => `<div class="p-2.5 rounded-DEFAULT bg-surface-subtle border border-border-subtle flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-medium text-on-surface truncate">${escapeHTML(e.name)}</p><p class="text-xs text-on-surface-muted tabular-nums">${escapeHTML(e.variantLabel)} · ₹${e.price} × ${e.qty}</p></div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-action="dec" data-key="${escapeHTML(e.key)}" class="w-6 h-6 rounded-sm bg-surface border border-border-subtle text-on-surface">-</button><button type="button" data-action="inc" data-key="${escapeHTML(e.key)}" class="w-6 h-6 rounded-sm bg-surface border border-border-subtle text-on-surface">+</button><span class="text-xs font-semibold text-accent tabular-nums min-w-10 text-right">₹${e.price * e.qty}</span><button type="button" data-action="remove" data-key="${escapeHTML(e.key)}" class="text-on-surface-muted hover:text-error p-1"><span class="material-symbols-outlined text-base" aria-hidden="true">delete</span></button></div></div>`).join('')}
+          ${pickedGiftItem ? `<div class="p-2.5 rounded-DEFAULT bg-accent-surface/50 border border-accent/60 flex items-center justify-between gap-2 text-xs"><span class="text-accent font-medium truncate">🎁 ${escapeHTML(pickedGiftItem.label)} × 1</span><span class="text-secondary font-semibold shrink-0">FREE</span></div>` : ''}
         </div>
 
-        <div class="p-3 rounded-DEFAULT bg-surface-subtle border border-border-subtle text-xs flex flex-col gap-1">
-          <div class="flex justify-between font-label"><span class="text-accent uppercase">Loyalty Card</span><span id="loyalty-visits-count" class="text-secondary tabular-nums">${displayVisits} / ${LOYALTY_GIFT_VISITS} Visits</span></div>
-          ${loyaltyEligible
-            ? `<p id="loyalty-live-status" class="text-on-surface-muted tabular-nums">${giftReady ? '🎉 8 visits reached! Stamp awards after order completion.' : (sub >= LOYALTY_MIN_SPEND ? 'Qualifies for +1 loyalty point.' : `Add ₹${diffForPoint} more for a loyalty point.`)}</p>`
-            : `<p id="loyalty-live-status" class="text-on-surface-muted">Loyalty points are valid for Dine-In &amp; Takeaway only (not Delivery).</p>`
-          }
-          ${giftControlsHtml}
-        </div>
+        ${loyaltyOrDeliveryCard}
 
         <div class="flex flex-col gap-2">
           <input type="text" data-input="customerName" autocomplete="name" value="${escapeHTML(customerName)}" placeholder="Your Name *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
           <input type="tel" inputmode="tel" autocomplete="tel" data-input="customerPhone" value="${escapeHTML(customerPhone)}" placeholder="Phone Number (Loyalty ID) *" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
           ${locFieldHtml}
+          <textarea rows="2" data-input="cookingInstructions" placeholder="Cooking Instructions (optional — e.g., less spicy, no onion)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">${escapeHTML(cookingInstructions)}</textarea>
           <label class="flex items-center gap-2 text-xs text-on-surface-muted cursor-pointer"><input type="checkbox" data-input="agreeOffers" ${agreeOffers ? 'checked' : ''} class="rounded-sm bg-surface-subtle border-border-subtle text-primary"><span>Notify me about offers &amp; deals</span></label>
           <p id="cart-form-error" class="text-xs text-error" hidden></p>
         </div>
@@ -643,10 +666,19 @@
       const name = customerName.trim();
       const phone = normalizePhone(customerPhone);
       const loc = locationDetail.trim();
+      const note = cookingInstructions.trim();
       const requiresLoc = orderMode === 'Delivery' || orderMode === 'Dine-In';
+
       if (!name || phone.length < 10 || (requiresLoc && !loc)) {
         if (err) {
-          err.textContent = phone.length < 10 ? 'Please enter a valid 10-digit phone number.' : `Please fill in your name, phone, and ${orderMode === 'Delivery' ? 'delivery address' : 'table number'}.`;
+          err.textContent = phone.length < 10 ? 'Please enter a valid 10-digit phone number.' : `Please fill in your name, phone, and ${orderMode === 'Delivery' ? 'delivery address' : 'table number (1–5)'}.`;
+          err.hidden = false;
+        }
+        return;
+      }
+      if (orderMode === 'Dine-In' && !/^[1-5]$/.test(loc)) {
+        if (err) {
+          err.textContent = 'Please enter a valid table number between 1 and 5.';
           err.hidden = false;
         }
         return;
@@ -663,26 +695,33 @@
         const appliedOffers = getEligibleOffers(sub);
         const discount = getOfferDiscount(sub);
         const isDelivery = orderMode === 'Delivery';
-        const loyaltyEligible = isLoyaltyEligibleMode() && sub >= LOYALTY_MIN_SPEND;
+        const loyaltyEligible = isLoyaltyEligibleMode() && sub >= getLoyaltyMinSpend();
         const prevVisits = getCustomerVisits();
         const giftRedeemed = Boolean(redeemGift && canRedeemGift());
-        const pickedGiftItem = giftRedeemed && giftChoiceType === 'item'
-          ? getEligibleGiftItems().find(g => g.key === giftItemKey)
-          : null;
+        const pickedGiftItem = getPickedGiftItem();
         const giftDiscount = getGiftDiscount(sub);
         const total = getFinalTotal();
         const giftSummary = giftRedeemed
-          ? (pickedGiftItem ? `YES — Free Item: ${pickedGiftItem.label} (₹${pickedGiftItem.price} off)` : `YES — ₹${giftDiscount} Gift Discount`)
+          ? (pickedGiftItem ? `YES — Free Item: ${pickedGiftItem.label}` : `YES — ₹${giftDiscount} Gift Discount`)
           : 'NO';
 
-        const itemsSummary = cart.map(i => `${i.name} (${i.variantLabel}) x ${i.qty}`).join(', ');
+        const baseItems = cart.map(i => `${i.name} (${i.variantLabel}) x ${i.qty}`);
+        if (pickedGiftItem) baseItems.push(`${pickedGiftItem.label} x 1 [FREE 8-Visit Gift]`);
+        const itemsSummary = baseItems.join(', ');
         const gpsLink = isDelivery && gpsCoords ? gpsCoords.mapsLink : 'Not captured';
 
         let msg = `🍽️ *NEW ${orderMode.toUpperCase()} ORDER* 🍽️\n👤 *Customer:* ${name}\n📞 *Phone:* ${phone}\n📍 *${isDelivery ? `Delivery (${deliveryArea})` : orderMode}:* ${loc || 'Counter Pickup'}\n`;
         if (isDelivery) msg += `📌 *Live Location:* ${gpsLink}\n`;
-        msg += `🎟️ *Loyalty Visits:* ${Math.min(prevVisits, LOYALTY_GIFT_VISITS)}/${LOYALTY_GIFT_VISITS} (Stamped on completion)\n`;
-        msg += `🎁 *8-Visit Gift Redeemed:* ${giftSummary}\n\n*Items Ordered:*\n`;
+        if (note) msg += `📝 *Cooking Instructions:* ${note}\n`;
+        if (!isDelivery) {
+          msg += `🎟️ *Loyalty Visits:* ${Math.min(prevVisits, LOYALTY_GIFT_VISITS)}/${LOYALTY_GIFT_VISITS} (Stamped on completion)\n`;
+          msg += `🎁 *8-Visit Gift Redeemed:* ${giftSummary}\n`;
+        }
+        msg += `\n*Items Ordered:*\n`;
         cart.forEach((item, idx) => { msg += `${idx + 1}. ${item.name} (${item.variantLabel}) x ${item.qty} - ₹${item.price * item.qty}\n`; });
+        if (pickedGiftItem) {
+          msg += `${cart.length + 1}. ${pickedGiftItem.label} x 1 - ₹0 (8-Visit Gift)\n`;
+        }
         msg += `\nSubtotal: ₹${sub}\n`;
         if (isDelivery) msg += `Delivery Fee: ₹${fee}\n`;
         if (discount > 0) msg += `Offer Discount (${appliedOffers.map(o => o.title).join(' + ')}): -₹${discount}\n`;
@@ -693,6 +732,7 @@
           customerName: name, customerPhone: phone,
           tableNumber: isDelivery ? `${deliveryArea}: ${loc}` : (loc || orderMode),
           orderType: orderMode, deliveryArea: isDelivery ? deliveryArea : '', deliveryAddress: isDelivery ? loc : '',
+          cookingInstructions: note,
           gpsLocation: gpsCoords, items: itemsSummary, subtotal: sub, deliveryFee: fee,
           offerApplied: appliedOffers.map(o => o.title).join(' + '), discountAmount: discount,
           loyaltyEligible, loyaltyAwarded: false,
@@ -710,6 +750,7 @@
 
         cart = [];
         redeemGift = false;
+        cookingInstructions = '';
         saveCachedCart(cart);
         closeCartSidebar();
         showToast('Order placed! Stamp applies after completion.');
@@ -754,7 +795,17 @@
       const tab = e.target.closest('.cat-tab');
       if (tab) { activeCategory = tab.dataset.category; renderMenu(); return; }
       const modeBtn = e.target.closest('[data-mode-select]');
-      if (modeBtn) { orderMode = modeBtn.dataset.modeSelect; saveCachedCustomer({ orderMode }); if (orderMode === 'Delivery') fetchCurrentLocation(true); renderCartSidebar(); return; }
+      if (modeBtn) {
+        orderMode = modeBtn.dataset.modeSelect;
+        if (orderMode === 'Dine-In' && !/^[1-5]$/.test(locationDetail)) {
+          locationDetail = '';
+          saveCachedCustomer({ locationDetail: '' });
+        }
+        saveCachedCustomer({ orderMode });
+        if (orderMode === 'Delivery') fetchCurrentLocation(true);
+        renderCartSidebar();
+        return;
+      }
       const giftBtn = e.target.closest('[data-gift-type]');
       if (giftBtn) { giftChoiceType = giftBtn.dataset.giftType; renderCartSidebar(); return; }
       const act = e.target.closest('[data-action]');
@@ -783,16 +834,18 @@
 
     let loyaltyTimer = null;
     function updateLoyaltyPreviewOnly() {
+      if (!isLoyaltyEligibleMode()) return;
       const visits = Math.min(getCustomerVisits(), LOYALTY_GIFT_VISITS);
       const sub = getSubtotal();
-      const diffForPoint = Math.max(0, LOYALTY_MIN_SPEND - sub);
+      const minSpend = getLoyaltyMinSpend();
+      const diffForPoint = Math.max(0, minSpend - sub);
       const visitsEl = document.getElementById('loyalty-visits-count');
       if (visitsEl) visitsEl.textContent = `${visits} / ${LOYALTY_GIFT_VISITS} Visits`;
       const el = document.getElementById('loyalty-live-status');
       if (!el) return;
-      el.textContent = isLoyaltyEligibleMode()
-        ? (visits >= LOYALTY_GIFT_VISITS ? '🎉 8 visits reached! Stamp awards after order completion.' : (sub >= LOYALTY_MIN_SPEND ? 'Qualifies for +1 stamp once order is marked Completed.' : `Add ₹${diffForPoint} more for a stamp on completion (₹${LOYALTY_MIN_SPEND} min).`))
-        : 'Loyalty points are valid for Dine-In & Takeaway only (not Delivery).';
+      el.textContent = visits >= LOYALTY_GIFT_VISITS
+        ? '🎉 8 visits reached! Stamp awards after order completion.'
+        : (sub >= minSpend ? 'Qualifies for +1 stamp once order is marked Completed.' : `Add ₹${diffForPoint} more for a stamp on completion (₹${minSpend} min).`);
     }
 
     document.addEventListener('input', (e) => {
@@ -804,7 +857,19 @@
         clearTimeout(loyaltyTimer);
         loyaltyTimer = setTimeout(updateLoyaltyPreviewOnly, 150);
       }
-      if (e.target.dataset.input === 'locationDetail') { locationDetail = e.target.value; saveCachedCustomer({ locationDetail }); }
+      if (e.target.dataset.input === 'locationDetail') {
+        if (orderMode === 'Dine-In') {
+          const cleaned = e.target.value.replace(/[^1-5]/g, '').slice(0, 1);
+          e.target.value = cleaned;
+          locationDetail = cleaned;
+        } else {
+          locationDetail = e.target.value;
+        }
+        saveCachedCustomer({ locationDetail });
+      }
+      if (e.target.dataset.input === 'cookingInstructions') {
+        cookingInstructions = e.target.value;
+      }
     });
 
     document.addEventListener('focusout', (e) => {
