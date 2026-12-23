@@ -220,11 +220,14 @@
                   <input id="offer-discount-pct" type="number" min="0" max="90" placeholder="Or Discount (%)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
                 </div>
                 <div id="offer-bogo-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5" hidden>
-                  <input id="offer-buy-item" type="text" placeholder="Buy Item X (e.g. Veg Burger)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
-                  <input id="offer-free-item" type="text" placeholder="Get Item Y Free (e.g. Lemon Iced Tea)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <input id="offer-buy-item" type="hidden">
+                  <input id="offer-free-item" type="hidden">
+                  <button type="button" id="pick-bogo-buy-btn" data-picker-target="bogo-buy" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle hover:border-accent px-3 py-2 text-sm text-left text-on-surface truncate">Select Buy Item X...</button>
+                  <button type="button" id="pick-bogo-free-btn" data-picker-target="bogo-free" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle hover:border-accent px-3 py-2 text-sm text-left text-on-surface truncate">Select Free Item Y...</button>
                 </div>
                 <div id="offer-bundle-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5" hidden>
-                  <input id="offer-bundle-items" type="text" placeholder="Items in Bundle (comma-separated)" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+                  <input id="offer-bundle-items" type="hidden">
+                  <button type="button" id="pick-bundle-btn" data-picker-target="bundle" class="sm:col-span-2 rounded-DEFAULT bg-surface-subtle border border-border-subtle hover:border-accent px-3 py-2 text-sm text-left text-on-surface truncate">Select Bundle Items...</button>
                   <input id="offer-bundle-price" type="number" min="1" placeholder="Bundle Price (₹)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface tabular-nums">
                 </div>
                 <div id="offer-special-fields" class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5" hidden>
@@ -377,6 +380,32 @@
     <div class="w-full max-w-lg bg-surface border border-border-subtle rounded-lg p-6 flex flex-col gap-4">
       <div class="flex justify-between border-b border-border-subtle pb-2"><h3 class="font-headline text-xl text-on-surface">Full Order Details</h3><button id="modal-close-btn" type="button" class="text-on-surface-muted hover:text-on-surface">✕</button></div>
       <div id="order-modal-body" class="text-sm flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <div id="item-picker-backdrop" class="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="item-picker-title" class="w-full max-w-lg bg-surface border border-border-subtle rounded-lg p-5 sm:p-6 flex flex-col gap-4 max-h-[85vh] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-border-subtle pb-3">
+        <div>
+          <h3 id="item-picker-title" class="font-headline text-xl text-on-surface">Select Menu Item</h3>
+          <p id="item-picker-subtitle" class="text-xs text-on-surface-muted">Pick from Firestore menu items or enter a custom name.</p>
+        </div>
+        <button id="item-picker-close" type="button" class="w-9 h-9 rounded-DEFAULT bg-surface-elevated border border-border-subtle hover:border-accent text-on-surface flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="item-picker-search" type="search" placeholder="Search dishes..." class="flex-1 rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+        <select id="item-picker-category" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+      <div id="item-picker-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+      <div class="pt-2 border-t border-border-subtle flex flex-col gap-2">
+        <input id="item-picker-custom" type="text" placeholder="Or custom / free-text item name (optional)" class="rounded-DEFAULT bg-surface-subtle border border-border-subtle px-3 py-2 text-sm text-on-surface">
+        <div class="flex items-center justify-end gap-2">
+          <button id="item-picker-cancel" type="button" class="px-4 py-2 rounded-DEFAULT bg-surface-elevated border border-border-subtle text-xs font-label text-on-surface">Cancel</button>
+          <button id="item-picker-confirm" type="button" class="px-4 py-2 rounded-DEFAULT bg-accent text-on-accent hover:bg-warning text-xs font-label font-semibold">Confirm Selection</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -811,11 +840,21 @@
       offerPhoneEl.placeholder = isSpecific ? 'Target Phone (10 digits) *' : 'Target Phone (10 digits)';
     }
 
+    function syncPickerButtonLabels() {
+      const buyVal = document.getElementById('offer-buy-item').value.trim();
+      const freeVal = document.getElementById('offer-free-item').value.trim();
+      const bundleVal = document.getElementById('offer-bundle-items').value.trim();
+      document.getElementById('pick-bogo-buy-btn').textContent = buyVal ? `Buy: ${buyVal}` : 'Select Buy Item X...';
+      document.getElementById('pick-bogo-free-btn').textContent = freeVal ? `Free: ${freeVal}` : 'Select Free Item Y...';
+      document.getElementById('pick-bundle-btn').textContent = bundleVal ? `Combo: ${bundleVal}` : 'Select Bundle Items...';
+    }
+
     offerTypeEl.addEventListener('change', syncOfferFields);
     offerAudienceEl.addEventListener('change', syncOfferPhoneRequirement);
     offerPhoneEl.addEventListener('input', () => offerPhoneEl.setCustomValidity(''));
     syncOfferFields();
     syncOfferPhoneRequirement();
+    syncPickerButtonLabels();
 
     document.getElementById('add-offer-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -853,8 +892,120 @@
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      document.getElementById('offer-buy-item').value = '';
+      document.getElementById('offer-free-item').value = '';
+      document.getElementById('offer-bundle-items').value = '';
+      syncPickerButtonLabels();
       syncOfferFields();
       syncOfferPhoneRequirement();
+    });
+
+    let activePickerMode = null;
+    let pickerSelectedSet = new Set();
+
+    const pickerBackdrop = document.getElementById('item-picker-backdrop');
+    const pickerTitleEl = document.getElementById('item-picker-title');
+    const pickerSubtitleEl = document.getElementById('item-picker-subtitle');
+    const pickerSearchEl = document.getElementById('item-picker-search');
+    const pickerCatEl = document.getElementById('item-picker-category');
+    const pickerListEl = document.getElementById('item-picker-list');
+    const pickerCustomEl = document.getElementById('item-picker-custom');
+
+    function getPickerCategories() {
+      const cats = new Map();
+      Object.values(menuDocsMap).forEach(item => {
+        const slug = slugifyCategory(item.category || 'snacks');
+        const label = (item.categoryLabel && String(item.categoryLabel).trim()) || formatCategoryLabel(slug);
+        if (slug && !cats.has(slug)) cats.set(slug, label);
+      });
+      return [...cats.entries()];
+    }
+
+    function renderPickerList() {
+      const q = (pickerSearchEl.value || '').trim().toLowerCase();
+      const cat = pickerCatEl.value || 'all';
+      const isMulti = activePickerMode === 'bundle';
+      const source = Object.values(menuDocsMap);
+      const items = (source.length ? source : SEED_MENU_ITEMS)
+        .filter(item => {
+          const slug = slugifyCategory(item.category || 'snacks');
+          if (cat !== 'all' && slug !== cat) return false;
+          if (!q) return true;
+          return (item.name || '').toLowerCase().includes(q) || (item.description || '').toLowerCase().includes(q) || slug.includes(q);
+        })
+        .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      pickerListEl.innerHTML = items.length ? items.map(item => {
+        const name = item.name || 'Item';
+        const checked = pickerSelectedSet.has(name);
+        const price = Number(item.price || item.variants?.[0]?.price || 0);
+        const catLabel = item.categoryLabel || formatCategoryLabel(item.category || '');
+        return `<button type="button" data-picker-item="${escapeHTML(name)}" class="w-full text-left p-2.5 rounded-DEFAULT border flex items-center justify-between gap-3 ${checked ? 'bg-surface-elevated border-accent' : 'bg-surface-subtle border-border-subtle hover:border-accent/60'}"><div class="min-w-0"><p class="text-sm font-medium text-on-surface truncate">${escapeHTML(name)}</p><p class="text-xs text-on-surface-muted">${escapeHTML(String(catLabel))}${price ? ` · ₹${price}` : ''}</p></div><span class="px-2 py-0.5 rounded-full text-xs font-label ${checked ? 'bg-accent text-on-accent' : 'bg-surface text-on-surface-muted'}">${isMulti ? (checked ? 'Selected' : 'Add') : (checked ? 'Picked' : 'Pick')}</span></button>`;
+      }).join('') : `<p class="text-xs text-on-surface-muted text-center py-6">No matching menu items.</p>`;
+    }
+
+    function openItemPicker(mode) {
+      activePickerMode = mode;
+      pickerSelectedSet = new Set();
+      pickerCustomEl.value = '';
+      pickerSearchEl.value = '';
+      const cats = getPickerCategories();
+      pickerCatEl.innerHTML = `<option value="all">All Categories</option>` + cats.map(([slug, label]) => `<option value="${escapeHTML(slug)}">${escapeHTML(label)}</option>`).join('');
+      if (mode === 'bogo-buy') {
+        pickerTitleEl.textContent = 'Select Buy Item X';
+        pickerSubtitleEl.textContent = 'Choose the item customers must buy for BOGO.';
+        const cur = document.getElementById('offer-buy-item').value.trim();
+        if (cur) { pickerSelectedSet.add(cur); pickerCustomEl.value = cur; }
+      } else if (mode === 'bogo-free') {
+        pickerTitleEl.textContent = 'Select Free Item Y';
+        pickerSubtitleEl.textContent = 'Choose the free item included in BOGO.';
+        const cur = document.getElementById('offer-free-item').value.trim();
+        if (cur) { pickerSelectedSet.add(cur); pickerCustomEl.value = cur; }
+      } else {
+        pickerTitleEl.textContent = 'Select Bundle Items';
+        pickerSubtitleEl.textContent = 'Select one or more items for this combo.';
+        document.getElementById('offer-bundle-items').value.split(',').map(s => s.trim()).filter(Boolean).forEach(n => pickerSelectedSet.add(n));
+      }
+      renderPickerList();
+      pickerBackdrop.hidden = false;
+      pickerSearchEl.focus();
+    }
+
+    function closeItemPicker() {
+      pickerBackdrop.hidden = true;
+      activePickerMode = null;
+    }
+
+    document.querySelectorAll('[data-picker-target]').forEach(btn => btn.addEventListener('click', () => openItemPicker(btn.dataset.pickerTarget)));
+    pickerSearchEl.addEventListener('input', renderPickerList);
+    pickerCatEl.addEventListener('change', renderPickerList);
+    pickerListEl.addEventListener('click', (e) => {
+      const row = e.target.closest('[data-picker-item]');
+      if (!row) return;
+      const name = row.dataset.pickerItem;
+      if (activePickerMode === 'bundle') {
+        if (pickerSelectedSet.has(name)) pickerSelectedSet.delete(name);
+        else pickerSelectedSet.add(name);
+      } else {
+        pickerSelectedSet = new Set([name]);
+        pickerCustomEl.value = name;
+      }
+      renderPickerList();
+    });
+    pickerBackdrop.addEventListener('click', (e) => { if (e.target === pickerBackdrop) closeItemPicker(); });
+    document.getElementById('item-picker-close').addEventListener('click', closeItemPicker);
+    document.getElementById('item-picker-cancel').addEventListener('click', closeItemPicker);
+    document.getElementById('item-picker-confirm').addEventListener('click', () => {
+      const custom = (pickerCustomEl.value || '').trim();
+      if (activePickerMode === 'bogo-buy') document.getElementById('offer-buy-item').value = custom || [...pickerSelectedSet][0] || '';
+      else if (activePickerMode === 'bogo-free') document.getElementById('offer-free-item').value = custom || [...pickerSelectedSet][0] || '';
+      else if (activePickerMode === 'bundle') {
+        const list = [...pickerSelectedSet];
+        if (custom && !list.includes(custom)) list.push(custom);
+        document.getElementById('offer-bundle-items').value = list.join(', ');
+      }
+      syncPickerButtonLabels();
+      closeItemPicker();
     });
 
     document.getElementById('toggle-menu-status-btn').addEventListener('click', async () => {
